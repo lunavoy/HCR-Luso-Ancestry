@@ -1,101 +1,104 @@
 import {
-  Check,
-  Crosshair,
-  Expand,
-  Focus,
-  Hand,
-  Maximize,
-  MousePointer2,
-  Pentagon,
-  Redo2,
-  RotateCw,
-  ScanLine,
-  Trash2,
-  Undo2,
-  ZoomIn,
-  ZoomOut,
+  Check, CircleHelp, Contrast, Hand, Layers, LocateFixed, Maximize, MousePointer2, Redo2, Undo2, ZoomIn, ZoomOut,
 } from 'lucide-react'
+import { useState } from 'react'
 import type { AnnotationType } from '../../types/domain'
-import { annotationTypeLabels } from '../../utils/format'
+import { annotationColors, annotationLineOutlineColor } from '../../utils/regionColors'
 import { IconButton } from '../ui/IconButton'
 import type { PageCanvasHandle } from './PageCanvas'
 
-type Tool = 'select' | 'pan' | 'polygon' | 'vertices' | 'zoom'
+type Tool = 'select' | 'pan' | 'polygon' | 'vertices' | 'line' | 'word' | 'area' | 'word-box'
+export type DrawKind = 'region' | 'subregion' | 'record' | 'component'
+
+const FILTER_TYPES: AnnotationType[] = ['region', 'line', 'word', 'record']
+/** Mesmas cores e nomes que a imagem usa: a legenda corresponde ao que se vê. */
+const LAYER_LABELS: Record<AnnotationType, string> = { region: 'Áreas', record: 'Registros', line: 'Linhas', word: 'Palavras' }
+const LayerSwatch = ({ color }: { color: string }) => <span className="layer-swatch" style={{ borderColor: color, background: `color-mix(in srgb, ${color} 30%, transparent)` }} aria-hidden="true" />
 
 export function ViewerToolbar({
-  canvas,
-  tool,
-  annotationType,
-  zoom,
-  canDelete,
-  canUndo,
-  canRedo,
-  draftPoints,
-  onTool,
-  onAnnotationType,
-  onDelete,
-  onUndo,
-  onRedo,
-  onRotate,
-  onSave,
-  saveDisabled,
-  onSegment,
-  segmenting,
+  regionOnly = false, canvas, tool, zoom, canUndo, canRedo, canFocusSelection, onFocusSelection,
+  draftPoints, visibleTypes, showLinePolygons = false, onToggleLinePolygons, onTool,
+  onToggleType, onUndo, onRedo, contrast = 1, brightness = 1, onContrast, onBrightness, onHelp,
 }: {
+  regionOnly?: boolean
   canvas: React.RefObject<PageCanvasHandle | null>
   tool: Tool
-  annotationType: AnnotationType
   zoom: number
-  canDelete: boolean
+  canFocusSelection: boolean
+  onFocusSelection: () => void
   canUndo: boolean
   canRedo: boolean
   draftPoints: number
+  visibleTypes: Record<AnnotationType, boolean>
+  showLinePolygons?: boolean
+  onToggleLinePolygons?: () => void
   onTool: (tool: Tool) => void
-  onAnnotationType: (type: AnnotationType) => void
-  onDelete: () => void
+  onToggleType: (type: AnnotationType) => void
   onUndo: () => void
   onRedo: () => void
-  onRotate: () => void
-  onSave: () => void
-  saveDisabled?: boolean
-  onSegment?: () => void
-  segmenting?: boolean
+  contrast?: number
+  brightness?: number
+  onContrast?: (value: number) => void
+  onBrightness?: (value: number) => void
+  onHelp?: () => void
 }) {
+  const [filterOpen, setFilterOpen] = useState(false)
+  const [adjustOpen, setAdjustOpen] = useState(false)
+  const layerTypes = FILTER_TYPES.filter(type => !regionOnly || type === 'region' || type === 'record')
+  const shownLayers = layerTypes.filter(type => visibleTypes[type]).map(type => LAYER_LABELS[type])
+  const hiddenCount = layerTypes.length - shownLayers.length
+
   return (
-    <div className="viewer-toolbar">
-      <div className="tool-group">
-        <IconButton active={tool === 'select'} label="Selecionar" shortcut="V" onClick={() => onTool('select')}><MousePointer2 size={17} /></IconButton>
-        <IconButton active={tool === 'pan'} label="Mover imagem" shortcut="H" onClick={() => onTool('pan')}><Hand size={17} /></IconButton>
-        <IconButton active={tool === 'polygon'} label="Criar polígono" shortcut="P" onClick={() => onTool('polygon')}><Pentagon size={17} /></IconButton>
-        <IconButton active={tool === 'vertices'} label="Editar vértices" shortcut="E" onClick={() => onTool('vertices')}><Crosshair size={17} /></IconButton>
-        <IconButton active={tool === 'zoom'} label="Zoom por clique" shortcut="Z" onClick={() => onTool('zoom')}><ZoomIn size={17} /></IconButton>
+    <div className="editor-rail" role="toolbar" aria-label="Ferramentas da imagem" aria-orientation="horizontal">
+      <div className="rail-group">
+        <IconButton data-tour="select" active={tool === 'select'} label="Selecionar" shortcut="V" onClick={() => onTool('select')}><MousePointer2 size={20} /></IconButton>
+        <IconButton data-tour="pan" active={tool === 'pan'} label="Mover a imagem" shortcut="H" onClick={() => onTool('pan')}><Hand size={20} /></IconButton>
+        <IconButton disabled={!canFocusSelection} label="Enquadrar item selecionado" onClick={onFocusSelection}><LocateFixed size={19} /></IconButton>
+        {draftPoints >= 3 && <IconButton className="rail-finish" label="Concluir contorno" shortcut="Enter" onClick={() => canvas.current?.finishPolygon()}><Check size={20} /></IconButton>}
       </div>
-      <div className="tool-separator" />
-      <label className="annotation-select">
-        <ScanLine size={16} />
-        <select value={annotationType} onChange={event => onAnnotationType(event.target.value as AnnotationType)}>
-          {(Object.keys(annotationTypeLabels) as AnnotationType[]).map(type => <option key={type} value={type}>{annotationTypeLabels[type]}</option>)}
-        </select>
-      </label>
-      {draftPoints >= 3 && <button className="finish-polygon" onClick={() => canvas.current?.finishPolygon()} type="button"><Check size={15} /> Concluir polígono</button>}
-      <div className="toolbar-spacer" />
-      <div className="tool-group">
-        <IconButton disabled={!canUndo} label="Desfazer" shortcut="Ctrl Z" onClick={onUndo}><Undo2 size={17} /></IconButton>
-        <IconButton disabled={!canRedo} label="Refazer" shortcut="Ctrl ⇧ Z" onClick={onRedo}><Redo2 size={17} /></IconButton>
-        <IconButton disabled={!canDelete} label="Excluir anotação" shortcut="Delete" onClick={onDelete}><Trash2 size={17} /></IconButton>
+
+      <div className="rail-group">
+        <IconButton data-tour="undo" disabled={!canUndo} label="Desfazer" shortcut="Ctrl Z" onClick={onUndo}><Undo2 size={19} /></IconButton>
+        <IconButton disabled={!canRedo} label="Refazer" shortcut="Ctrl ⇧ Z" onClick={onRedo}><Redo2 size={19} /></IconButton>
       </div>
-      <div className="tool-separator" />
-      <div className="tool-group zoom-controls">
-        <IconButton label="Reduzir" shortcut="−" onClick={() => canvas.current?.zoomBy(0.85)}><ZoomOut size={17} /></IconButton>
-        <button className="zoom-value" onClick={() => canvas.current?.actualSize()} title="Zoom atual · clique para 100%" type="button">{Math.round(zoom * 100)}%</button>
-        <IconButton label="Ampliar" shortcut="+" onClick={() => canvas.current?.zoomBy(1.18)}><ZoomIn size={17} /></IconButton>
-        <IconButton label="Ajustar à tela" shortcut="0" onClick={() => canvas.current?.fit('page')}><Maximize size={17} /></IconButton>
-        <IconButton label="Ajustar à largura" onClick={() => canvas.current?.fit('width')}><Expand size={17} /></IconButton>
-        <IconButton label="Centralizar" onClick={() => canvas.current?.center()}><Focus size={17} /></IconButton>
-        <IconButton label="Rodar 90°" onClick={onRotate}><RotateCw size={17} /></IconButton>
+
+      <div className="rail-group" data-tour="zoom">
+        <IconButton label="Reduzir" shortcut="−" onClick={() => canvas.current?.zoomBy(0.85)}><ZoomOut size={19} /></IconButton>
+        <button className="rail-zoom" onClick={() => canvas.current?.actualSize()} title="Zoom atual · clique para 100%" type="button">{Math.round(zoom * 100)}%</button>
+        <IconButton label="Ampliar" shortcut="+" onClick={() => canvas.current?.zoomBy(1.18)}><ZoomIn size={19} /></IconButton>
+        <IconButton label="Ver a página inteira" shortcut="0" onClick={() => canvas.current?.fit('page')}><Maximize size={19} /></IconButton>
       </div>
-      {onSegment && <button className="secondary-button" disabled={segmenting || saveDisabled} onClick={onSegment} title="Detetar linhas e registros com o Kraken" type="button"><ScanLine size={16} /> {segmenting ? 'A segmentar…' : 'Segmentar'}</button>}
-      <button className="save-button" disabled={saveDisabled} onClick={onSave} type="button"><Check size={16} /> Guardar</button>
+      <div className="rail-group">
+        <div className="rail-popover-anchor">
+          <IconButton active={adjustOpen || contrast !== 1 || brightness !== 1} label="Contraste e brilho" onClick={() => setAdjustOpen(open => !open)}><Contrast size={19} /></IconButton>
+          {adjustOpen && <>
+            <div className="filter-backdrop" onMouseDown={() => setAdjustOpen(false)} />
+            <div className="rail-popover image-adjust-popover">
+              <p className="filter-title">Ver melhor a imagem</p>
+              <label className="adjust-row"><span>Contraste <b>{Math.round(contrast * 100)}%</b></span>
+                <input max="200" min="50" step="5" type="range" value={Math.round(contrast * 100)} onChange={event => onContrast?.(Number(event.target.value) / 100)} /></label>
+              <label className="adjust-row"><span>Brilho <b>{Math.round(brightness * 100)}%</b></span>
+                <input max="200" min="50" step="5" type="range" value={Math.round(brightness * 100)} onChange={event => onBrightness?.(Number(event.target.value) / 100)} /></label>
+              <button className="secondary-button" type="button" onClick={() => { onContrast?.(1); onBrightness?.(1) }}>Repor</button>
+            </div>
+          </>}
+        </div>
+        {<div className="rail-popover-anchor">
+          <IconButton active={filterOpen || hiddenCount > 0} label={hiddenCount ? `Camadas · Mostrando: ${shownLayers.join(', ') || 'nada'}` : 'Camadas'} onClick={() => setFilterOpen(open => !open)}><Layers size={19} /></IconButton>
+          {filterOpen && <>
+            <div className="filter-backdrop" onMouseDown={() => setFilterOpen(false)} />
+            <div className="rail-popover">
+              <p className="filter-title">Mostrar na imagem</p>
+              {layerTypes.map(type => (
+                <label className="filter-option" key={type}><input checked={visibleTypes[type]} onChange={() => onToggleType(type)} type="checkbox" /><LayerSwatch color={annotationColors[type]} />{LAYER_LABELS[type]}{type === 'region' && <small> (cor muda com o tipo)</small>}</label>
+              ))}
+              {!regionOnly && <label className="filter-option"><input checked={showLinePolygons} onChange={() => onToggleLinePolygons?.()} type="checkbox" /><LayerSwatch color={annotationLineOutlineColor} />Contorno das linhas</label>}
+            </div>
+          </>}
+        </div>}
+      </div>
+
+      {onHelp && <div className="rail-group"><IconButton data-tour="help" label="Ajuda e atalhos" shortcut="?" onClick={onHelp}><CircleHelp size={19} /></IconButton></div>}
     </div>
   )
 }

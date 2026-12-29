@@ -45,6 +45,9 @@ data/pagexml/*/*
 
 # Frontend
 dist/
+.wrangler/
+.dev.vars
+.dev.vars.*
 
 # Database
 *.db
@@ -53,8 +56,25 @@ dist/
 
 # Modelos e dados pesados ficam fora do git
 models/recognition/*
+models/glyphs/*
+models/segmentation/*
 !**/.gitkeep
 
 # OS
 .DS_Store
 Thumbs.db
+.tmp/refined-design-system/
+.tmp/design-system-qa/
+.tmp/sql-qa/
+
+# Credenciais de contas de teste (nunca versionar)
+data/*.local.txt
+
+# Pastas locais de QA (Playwright, auditorias)
+.tmp/
+
+.vercel
+.env*
+
+# Dados geográficos de origem (gpkg/geojson brutos — não commitar)
+geo-src/

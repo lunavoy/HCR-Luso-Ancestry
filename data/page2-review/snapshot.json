@@ -1,0 +1,276 @@
+{
+  "image": {
+    "id": "993182c8-c265-4204-84bb-26fbd7db9dee",
+    "document_id": "7ce4a7d6-8e32-462a-90fe-266d57f0062f",
+    "digital_order": 2,
+    "original_filename": "PT-ADVRL-PRQ-PVLP26-001-075_m0002.jpg",
+    "storage_bucket": "htr-documents",
+    "storage_path": "7ce4a7d6-8e32-462a-90fe-266d57f0062f/c939653b160d79ec5234da2cf8ede60bce94673872c5bec00018df4d051f58f0.jpg",
+    "width_px": 2250,
+    "height_px": 1500,
+    "sha256": "c939653b160d79ec5234da2cf8ede60bce94673872c5bec00018df4d051f58f0",
+    "status": "reviewed",
+    "created_at": "2026-11-10T22:24:11.909345+00:00",
+    "pagexml_storage_path": "993182c8-c265-4204-84bb-26fbd7db9dee/segment.xml",
+    "layout": "unknown"
+  },
+  "captures": [
+    {
+      "id": "4cdfb1e4-e3a6-4d65-b7b3-14c654e8df01",
+      "face_id": "f4a432e8-7a5a-468c-a438-164d5ca2a65d",
+      "image_id": "993182c8-c265-4204-84bb-26fbd7db9dee",
+      "position": "single",
+      "coverage": "full",
+      "area_polygon": null,
+      "is_primary": true,
+      "created_at": "2026-11-10T22:24:13.565028+00:00",
+      "updated_at": "2026-11-10T22:24:13.565028+00:00"
+    }
+  ],
+  "regions": [
+    {
+      "id": "26fa8f25-f037-4a1c-a105-604b9aaf17d6",
+      "capture_id": "4cdfb1e4-e3a6-4d65-b7b3-14c654e8df01",
+      "region_type": "page_number",
+      "suggested_type": null,
+      "polygon": [
+        [
+          1826,
+          65
+        ],
+        [
+          1741,
+          152
+        ],
+        [
+          1898,
+          156
+        ],
+        [
+          1890,
+          83
+        ]
+      ],
+      "original_polygon": [
+        [
+          1826,
+          65
+        ],
+        [
+          1741,
+          152
+        ],
+        [
+          1898,
+          156
+        ],
+        [
+          1890,
+          83
+        ]
+      ],
+      "reading_order": 2,
+      "source_xml_id": null,
+      "origin": "human",
+      "is_verified": false,
+      "verified_by": null,
+      "verified_at": null,
+      "created_at": "2026-11-10T22:28:26.583416+00:00",
+      "updated_at": "2026-11-12T20:44:02.453391+00:00",
+      "parent_id": null,
+      "continues_region_id": null,
+      "record_id": null,
+      "scribe_id": null,
+      "scribe_role": null,
+      "fragment_order": null,
+      "fragment_role": null
+    },
+    {
+      "id": "40c9ce39-f5d2-4162-8007-4baa46b989ef",
+      "capture_id": "4cdfb1e4-e3a6-4d65-b7b3-14c654e8df01",
+      "region_type": "record",
+      "suggested_type": null,
+      "polygon": [
+        [
+          1005,
+          484
+        ],
+        [
+          1021,
+          1256
+        ],
+        [
+          1934,
+          1237
+        ],
+        [
+          1921,
+          461
+        ]
+      ],
+      "original_polygon": [
+        [
+          1005,
+          484
+        ],
+        [
+          1021,
+          1256
+        ],
+        [
+          1934,
+          1237
+        ],
+        [
+          1921,
+          461
+        ]
+      ],
+      "reading_order": 1,
+      "source_xml_id": null,
+      "origin": "human",
+      "is_verified": false,
+      "verified_by": null,
+      "verified_at": "2026-11-12T19:36:32.130284+00:00",
+      "created_at": "2026-11-10T22:28:26.583416+00:00",
+      "updated_at": "2026-11-12T21:10:27.719601+00:00",
+      "parent_id": null,
+      "continues_region_id": null,
+      "record_id": "40c9ce39-f5d2-4162-8007-4baa46b989ef",
+      "scribe_id": "fb4ed9bf-5ab9-45ee-b62c-45735a392a3c",
+      "scribe_role": "Paróco",
+      "fragment_order": 1,
+      "fragment_role": "start"
+    },
+    {
+      "id": "f989077e-3cc9-40db-8b25-1460485f3f68",
+      "capture_id": "4cdfb1e4-e3a6-4d65-b7b3-14c654e8df01",
+      "region_type": "prefatory_note",
+      "suggested_type": null,
+      "polygon": [
+        [
+          1077,
+          152
+        ],
+        [
+          1102,
+          502
+        ],
+        [
+          1203,
+          463
+        ],
+        [
+          1860,
+          440
+        ],
+        [
+          1901,
+          185
+        ],
+        [
+          1187,
+          144
+        ]
+      ],
+      "original_polygon": [
+        [
+          1077,
+          152
+        ],
+        [
+          1102,
+          502
+        ],
+        [
+          1203,
+          463
+        ],
+        [
+          1860,
+          440
+        ],
+        [
+          1901,
+          185
+        ],
+        [
+          1187,
+          144
+        ]
+      ],
+      "reading_order": 1,
+      "source_xml_id": null,
+      "origin": "human",
+      "is_verified": false,
+      "verified_by": null,
+      "verified_at": null,
+      "created_at": "2026-11-10T22:28:26.583416+00:00",
+      "updated_at": "2026-11-12T20:44:02.453391+00:00",
+      "parent_id": null,
+      "continues_region_id": null,
+      "record_id": null,
+      "scribe_id": null,
+      "scribe_role": null,
+      "fragment_order": null,
+      "fragment_role": null
+    },
+    {
+      "id": "de80a2e3-4e6d-477a-a9a9-4c396c3f8a50",
+      "capture_id": "4cdfb1e4-e3a6-4d65-b7b3-14c654e8df01",
+      "region_type": "record",
+      "suggested_type": null,
+      "polygon": [
+        [
+          1013,
+          1266
+        ],
+        [
+          1022,
+          1432
+        ],
+        [
+          1931,
+          1408
+        ],
+        [
+          1933,
+          1245
+        ]
+      ],
+      "original_polygon": [
+        [
+          1013,
+          1266
+        ],
+        [
+          1022,
+          1432
+        ],
+        [
+          1931,
+          1408
+        ],
+        [
+          1933,
+          1245
+        ]
+      ],
+      "reading_order": 2,
+      "source_xml_id": null,
+      "origin": "human",
+      "is_verified": false,
+      "verified_by": null,
+      "verified_at": null,
+      "created_at": "2026-11-10T22:28:26.583416+00:00",
+      "updated_at": "2026-11-12T20:44:02.453391+00:00",
+      "parent_id": null,
+      "continues_region_id": null,
+      "record_id": "de80a2e3-4e6d-477a-a9a9-4c396c3f8a50",
+      "scribe_id": "fb4ed9bf-5ab9-45ee-b62c-45735a392a3c",
+      "scribe_role": "Paróco",
+      "fragment_order": null,
+      "fragment_role": null
+    }
+  ]
+}

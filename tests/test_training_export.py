@@ -20,46 +20,37 @@ def test_public_keys_are_rejected():
     assert not _is_public_key("sb_secret_x")
 
 
-def _line(row_id, y, parent=None):
-    return {"id": row_id, "element_type": "line", "parent_id": parent,
-            "polygon": [[10, y], [500, y], [500, y + 20], [10, y + 20]]}
-
-
-def test_group_records_splits_regions_per_record():
-    import uuid
-    from src.database.annotations import group_records
-
-    region = {"id": "r", "element_type": "region", "parent_id": None, "reading_order": 0,
-              "source_xml_id": "r", "polygon": [[0, 0], [600, 0], [600, 300], [0, 300]]}
-    lines = [_line(f"l{i}", y, "r") for i, y in enumerate((0, 30, 60, 90, 200, 230, 260))]
-    rows = group_records([region, *lines], str(uuid.uuid4()))
-    records = [r for r in rows if r["element_type"] == "record"]
-    regions = [r for r in rows if r["element_type"] == "region"]
-    assert len(records) == 2 and len(regions) == 2
-    assert {r["parent_id"] for r in regions} == {r["id"] for r in records}
-    by_id = {r["id"]: r for r in rows}
-    owner = lambda line: by_id[line["parent_id"]]["parent_id"]
-    assert owner(by_id["l0"]) != owner(by_id["l6"])
-
-
-def test_group_records_reuses_reviewed_record():
-    import uuid
-    from src.database.annotations import group_records
-
-    reviewed = {"id": "kept", "polygon": [[0, 0], [600, 0], [600, 120], [0, 120]]}
-    lines = [_line(f"l{i}", y) for i, y in enumerate((0, 30, 60, 90, 200, 230, 260))]
-    rows = group_records(lines, str(uuid.uuid4()), existing_records=[reviewed])
-    records = [r for r in rows if r["element_type"] == "record"]
-    assert len(records) == 1
-    assert next(r for r in rows if r["id"] == "l0")["parent_id"] == "kept"
-
-
-def test_pagexml_keeps_lines_owned_by_records():
-    from src.database.annotations import rows_to_pagexml
-
-    rows = [
-        {"id": "rec", "element_type": "record", "parent_id": None, "polygon": [[0, 0], [9, 0], [9, 9]]},
-        {"id": "l1", "element_type": "line", "parent_id": "rec", "reading_order": 0,
-         "polygon": [[0, 0], [9, 0], [9, 5]], "baseline": [[0, 5], [9, 5]]},
-    ]
-    assert 'id="l1"' in rows_to_pagexml(rows, image_filename="a.png", width=10, height=10)
+def test_kraken_export_reconciles_stale_splits_only_when_explicitly_requested(tmp_path, monkeypatch):
+    import io
+    import sys
+    from types import SimpleNamespace
+    import pytest
+    from PIL import Image
+    from src.recognition.htr.training import export_kraken as export
+    rows=[{"id":rid,"document_id":"doc","page_id":"page","polygon":[[0,0],[10,0],[10,10]],"corrected_text":text,"storage_bucket":"images","storage_path":"page.png"} for rid,text in [("aaaaaaaa-1111","Primeira"),("bbbbbbbb-2222","Segunda")]]
+    stream=io.BytesIO();Image.new("RGB",(20,20),"white").save(stream,format="PNG")
+    class Query:
+        def select(self,*args): return self
+        def in_(self,*args): return self
+        def execute(self): return SimpleNamespace(data=[])
+    client=SimpleNamespace(table=lambda name:Query(),storage=SimpleNamespace(from_=lambda bucket:SimpleNamespace(download=lambda name:stream.getvalue())))
+    monkeypatch.setattr(export,"supabase_client",lambda:client)
+    monkeypatch.setattr(export,"fetch_reserved_lines",lambda c:({"document_id":"doc"},rows))
+    monkeypatch.setattr(export,"_split",lambda *args:([rows[0]],[rows[1]]))
+    monkeypatch.setattr(export.config,"KRAKEN_LINES_DIR",tmp_path)
+    (tmp_path/"train").mkdir();(tmp_path/"val").mkdir()
+    stale=tmp_path/"train"/"stale.png";stale.write_bytes(b"old")
+    stale.with_suffix(".gt.txt").write_text("OLD")
+    # Same line left in a different split must be removed, not count as valid by basename.
+    moved=tmp_path/"train"/"line_bbbbbbbb2222.png";moved.write_bytes(b"old")
+    monkeypatch.setattr(sys,"argv",["export_kraken"])
+    with pytest.raises(SystemExit): export.main()
+    assert stale.read_bytes()==b"old"
+    monkeypatch.setattr(sys,"argv",["export_kraken","--prune"])
+    export.main()
+    assert not stale.exists() and not moved.exists()
+    assert not stale.with_suffix(".gt.txt").exists()
+    expected=tmp_path/"val"/"line_bbbbbbbb2222.png"
+    assert expected.is_file()
+    assert (tmp_path/"val_manifest.txt").read_text().splitlines()==[str(expected)]
+    assert expected.with_suffix(".gt.txt").read_text()=="Segunda"

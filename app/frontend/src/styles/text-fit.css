@@ -1,0 +1,45 @@
+/*
+ * Design System LusoAncestry 2.0 — «Quebra natural de texto» (tipografia) e
+ * escala de espaçamento 4/8/12/16/24/32/48/64 px (tokens --luso-space-*).
+ *
+ * Os botões do design system têm altura fixa e não quebram linha. Em painéis
+ * estreitos (editor, missão, diálogos), um rótulo longo vazava da caixa. Aqui
+ * a altura da ficha (32/42/48 px) vira altura MÍNIMA: rótulos curtos ficam
+ * iguais; os longos quebram e a caixa cresce, mantendo o padding da ficha.
+ * Botões só de ícone continuam com a geometria original.
+ * Carregado depois de components.css (ver application.css).
+ */
+:is(.btn, .primary-button, .secondary-button, .danger-button, .quiet-button, .verify-button, .finish-polygon, .auth-submit, .button):not(.icon-button):not(.icon-only) {
+  height: auto;
+  min-height: 42px;
+  max-width: 100%;
+  padding-top: var(--luso-space-8);
+  padding-bottom: var(--luso-space-8);
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: center;
+  line-height: 20px;
+}
+:is(.btn.small, .save-button):not(.icon-button):not(.icon-only) {
+  min-height: 32px;
+  padding: var(--luso-space-4) var(--luso-space-12);
+}
+:is(.btn, .primary-button, .secondary-button).large:not(.icon-button):not(.icon-only) {
+  min-height: 48px;
+  padding: var(--luso-space-12) 20px;
+}
+/* Ícone + texto: o ícone não encolhe quando o rótulo quebra. */
+:is(.btn, .primary-button, .secondary-button, .danger-button, .quiet-button) > svg { flex: none; }
+
+/* Grupos de ações: quebram para a linha de baixo em vez de espremer o texto. */
+.dialog-footer { flex-wrap: wrap; gap: var(--luso-space-12); }
+.dialog-footer > :is(button, a) { flex: 0 1 auto; }
+
+/* Selos e chips: o texto pode quebrar dentro da caixa (nunca para fora dela). */
+.badge, .chip { max-width: 100%; white-space: normal; overflow-wrap: break-word; text-align: left; }
+
+/* Itens flexíveis com texto: sem largura mínima automática, o texto quebra dentro. */
+:is(.ai-box, .mission-card, .mission-hero, .mission-banner, .segmentation-header, .confirm-reason, .place-card, .contribution-card) :is(p, li, strong, small, span, h2, h3) {
+  min-width: 0;
+  overflow-wrap: break-word;
+}

@@ -1,0 +1,86 @@
+/* Missão da Videira: 6 passos, um batismo, recompensa na vila. */
+.mission-page { display: grid; gap:var(--luso-space-16); max-width: 920px; }
+.mission-hero { display: grid; gap:var(--luso-space-16); padding:var(--luso-space-24); border: 1px solid var(--luso-color-border); border-radius: 16px; background: var(--luso-color-surface-raised); }
+.mission-hero h1 { margin:0; }
+.mission-hero p { margin:0; }
+.mission-promise, .mission-guide { margin:0; padding-left:var(--luso-space-24); display: grid; gap:var(--luso-space-4); color: var(--luso-color-text-secondary); }
+.mission-guide { color: var(--luso-color-text); }
+.mission-actions { display: flex; flex-wrap: wrap; gap:var(--luso-space-12); align-items: center; }
+
+.mission-steps { display: flex; gap:var(--luso-space-4); margin:0; padding:0; list-style: none; overflow-x: auto; }
+.mission-steps li { flex: 1 1 0; min-width: 64px; display: grid; justify-items: center; gap:var(--luso-space-4); position: relative; color: var(--luso-color-text-secondary); font-size: .78rem; }
+.mission-steps li::before { content: ''; position: absolute; top: 13px; left: -50%; width: 100%; height: 2px; background: var(--luso-color-border); z-index: 0; }
+.mission-steps li:first-child::before { display: none; }
+.mission-step-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--luso-color-border); background: var(--luso-color-surface-raised); font-weight: 700; }
+.mission-steps .is-done { color: var(--luso-color-text); }
+.mission-steps .is-done .mission-step-dot { border-color: var(--luso-color-success, #3fa66b); background: var(--luso-color-success, #3fa66b); color: #fff; }
+.mission-steps .is-done::before, .mission-steps .is-current::before { background: var(--luso-color-success, #3fa66b); }
+.mission-steps .is-current { color: var(--luso-color-text); font-weight: 700; }
+.mission-steps .is-current .mission-step-dot { border-color: var(--luso-color-primary); background: var(--luso-color-primary); color: var(--luso-color-on-primary, #1b1300); }
+
+.mission-card { display: grid; gap:var(--luso-space-16); padding:var(--luso-space-24); border: 1px solid var(--luso-color-border); border-radius: 16px; background: var(--luso-color-surface-raised); }
+.mission-card header { display: grid; gap:var(--luso-space-4); }
+.mission-card h2 { margin:0; }
+.mission-step-number { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--luso-color-primary); font-weight: 700; }
+.mission-goal { margin:0; font-size: 1.02rem; }
+.mission-howto { margin:0; padding-left:var(--luso-space-24); display: grid; gap:var(--luso-space-4); color: var(--luso-color-text-secondary); }
+.mission-progress { margin:0; font-weight: 600; }
+.mission-skip { margin:0; text-align: center; }
+
+.mission-crop { position: relative; overflow: hidden; width: 100%; border-radius: 10px; background: #111; }
+.mission-crop img { position: absolute; max-width: none; transition: opacity .2s; }
+.mission-region { border: 2px solid var(--luso-color-primary); }
+
+.mission-basics { display: grid; gap:var(--luso-space-16); }
+.mission-field-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:var(--luso-space-8); }
+.mission-field { display: flex; align-items: center; gap:var(--luso-space-12); text-align: left; padding:var(--luso-space-12) var(--luso-space-12); border-radius: 12px; border: 2px solid var(--luso-color-border); background: transparent; color: var(--luso-color-text); cursor: pointer; }
+.mission-field span { display: grid; flex: 1; min-width: 0; }
+.mission-field small { color: var(--luso-color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mission-field.is-active { border-color: var(--field-color); background: color-mix(in srgb, var(--field-color) 12%, transparent); }
+.is-baptized_given_name { --field-color: #4f9fe0; }
+.is-place { --field-color: #46b27a; }
+.is-event_datetime { --field-color: #e0a03c; }
+.mission-tip { margin:0; }
+.mission-lines { display: grid; gap:var(--luso-space-12); max-height: 520px; overflow: auto; padding-right:var(--luso-space-4); }
+.mission-line { display: grid; gap:var(--luso-space-4); padding-bottom:var(--luso-space-8); border-bottom: 1px solid var(--luso-color-border); }
+.mission-line p { margin:0; display: flex; flex-wrap: wrap; gap:var(--luso-space-4); }
+.mission-token { padding:var(--luso-space-4) var(--luso-space-8); border-radius: 7px; border: 1px solid var(--luso-color-border); background: transparent; color: var(--luso-color-text); cursor: pointer; font: inherit; }
+.mission-token:hover { border-color: var(--luso-color-primary); }
+.mission-token.is-baptized_given_name, .mission-token.is-place, .mission-token.is-event_datetime { border-color: var(--field-color); background: color-mix(in srgb, var(--field-color) 28%, transparent); }
+.mission-values { display: grid; gap:var(--luso-space-8); }
+
+.mission-date { display: grid; gap:var(--luso-space-12); }
+.mission-date blockquote { margin:0; padding:var(--luso-space-12) var(--luso-space-16); border-left: 4px solid #e0a03c; border-radius: 8px; background: color-mix(in srgb, #e0a03c 10%, transparent); font-size: 1.05rem; }
+.mission-date blockquote small { display: block; color: var(--luso-color-text-secondary); font-size: .78rem; }
+.mission-date-fields { display: grid; grid-template-columns: 90px minmax(150px, 1fr) 110px; gap:var(--luso-space-12); }
+.mission-date-preview { margin:0; display: flex; gap:var(--luso-space-8); align-items: center; font-weight: 700; }
+@media (max-width: 560px) { .mission-date-fields { grid-template-columns: 1fr 1fr; } }
+
+/* Banner da missão no editor e no mapa. */
+.mission-banner { display: grid; gap:var(--luso-space-8); padding:var(--luso-space-12); border-radius: 12px; border: 1px solid color-mix(in srgb, var(--luso-color-primary) 55%, var(--luso-color-border)); background: color-mix(in srgb, var(--luso-color-primary) 10%, var(--luso-color-surface-raised)); }
+.mission-banner h3, .mission-banner p { margin:0; }
+.mission-banner ol { margin:0; padding-left:var(--luso-space-16); color: var(--luso-color-text-secondary); font-size: .88rem; }
+
+/* Placa do boneco na vila. */
+.mission-plaque { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); z-index: 6; width: min(420px, calc(100% - 32px)); display: grid; gap:var(--luso-space-8); padding:var(--luso-space-16) var(--luso-space-16); border-radius: 14px; border: 2px solid #c9a24a; background: rgba(22, 18, 10, .92); color: #f6ead0; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); text-align: center; }
+.mission-plaque h2 { margin:0; color: #f6ead0; font-size: 1.3rem; }
+.mission-plaque p { margin:0; }
+.mission-plaque small { color: #d8c79c; }
+.mission-plaque ul { margin:0; padding:0; list-style: none; display: flex; flex-wrap: wrap; gap:var(--luso-space-8); justify-content: center; }
+.mission-plaque li { padding:var(--luso-space-4) var(--luso-space-8); border-radius: 999px; background: rgba(201, 162, 74, .2); font-size: .8rem; }
+.mission-plaque .icon-button { position: absolute; top: 6px; right: 6px; color: #f6ead0; }
+
+/* Exemplo resolvido (José Maria): só leitura. */
+.mission-example { display: grid; gap:var(--luso-space-12); padding:var(--luso-space-16); border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--luso-color-primary) 60%, var(--luso-color-border)); background: color-mix(in srgb, var(--luso-color-primary) 6%, transparent); }
+.mission-example.compact { gap:var(--luso-space-4); padding:var(--luso-space-12) var(--luso-space-12); }
+.mission-example p { margin:0; }
+.mission-example-title { display: flex; align-items: center; gap:var(--luso-space-8); font-weight: 700; color: var(--luso-color-primary); }
+.mission-example-notes { margin:0; padding-left:var(--luso-space-16); display: grid; gap:var(--luso-space-4); font-size: .9rem; }
+.mission-token.is-static { cursor: default; }
+
+/* Passos da missão agrupados por etapa; a Vila aparece como recompensa. */
+.mission-stage-steps { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.mission-stage-steps > section { display: flex; flex-direction: column; gap: 4px; }
+.mission-stage-label { margin: 0; color: var(--text-tertiary); font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+.mission-reward { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 0; padding: 4px 10px; color: var(--text-secondary); background: var(--surface-subtle); border: 1px dashed var(--border-strong); border-radius: 999px; font-size: 12px; }
+.mission-reward.is-done { color: var(--success); border-color: var(--success); }

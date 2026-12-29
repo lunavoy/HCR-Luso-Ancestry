@@ -1,0 +1,35 @@
+.historical-date-field {
+  display: grid;
+  gap: var(--luso-space-8);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--luso-space-8);
+  border: 1px solid var(--luso-color-border);
+  border-radius: var(--luso-radius-card);
+}
+
+.historical-date-field legend {
+  padding-inline: var(--luso-space-4);
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.historical-date-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--luso-space-8);
+}
+
+.historical-date-field label.historical-date-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--luso-space-8);
+}
+
+.historical-date-field .historical-date-check input[type='checkbox'] {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+}

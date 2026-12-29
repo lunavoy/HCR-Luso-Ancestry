@@ -1,9 +1,6 @@
 {
   "devDependencies": {
+    "simplify-js": "^1.2.4",
     "supabase": "^3.0.0"
-  },
-  "dependencies": {
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.119.0"
   }
 }

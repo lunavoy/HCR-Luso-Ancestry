@@ -1,0 +1,29 @@
+/* Controles da IA (só administração): caixa no editor, estado do PC. */
+.ai-box {
+  display: grid;
+  gap:var(--luso-space-8);
+  margin:var(--luso-space-12) 0;
+  padding:var(--luso-space-12);
+  border: 1px solid color-mix(in srgb, var(--luso-color-primary) 45%, var(--luso-color-border));
+  border-radius: var(--luso-radius-control, 10px);
+  background: color-mix(in srgb, var(--luso-color-primary) 8%, var(--luso-color-surface-raised));
+}
+.ai-box header { display: flex; align-items: center; gap:var(--luso-space-8); color: var(--luso-color-text); }
+.ai-box header .badge { margin-left:auto; }
+.ai-box-hint, .ai-box-message { margin:0; font-size: .86rem; color: var(--luso-color-text-secondary); }
+.ai-box-message { color: var(--luso-color-text); }
+.ai-box-actions { display: flex; flex-wrap: wrap; gap:var(--luso-space-8); }
+.ai-box-actions button { flex: 1 1 auto; justify-content: center; }
+
+.ai-status { display: flex; align-items: center; gap:var(--luso-space-8); margin:0; font-size: .8rem; color: var(--luso-color-text-secondary); }
+.ai-status code { font-size: .78rem; overflow-wrap: anywhere; }
+.ai-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--luso-color-text-secondary); }
+.ai-status.is-online .ai-dot { background: var(--luso-color-success, #3fa66b); box-shadow: 0 0 0 3px color-mix(in srgb, var(--luso-color-success, #3fa66b) 25%, transparent); }
+.ai-status.is-offline .ai-dot { background: var(--luso-color-danger, #c0533a); }
+
+.ai-job-list { display: grid; gap:var(--luso-space-8); margin:0; padding:0; list-style: none; }
+.ai-job-list li { display: grid; gap:var(--luso-space-4); padding:var(--luso-space-12) var(--luso-space-12); border: 1px solid var(--luso-color-border); border-radius: var(--luso-radius-control, 10px); }
+.ai-job-list li > div { display: flex; flex-wrap: wrap; align-items: center; gap:var(--luso-space-8); justify-content: space-between; }
+.ai-job-list small { color: var(--luso-color-text-secondary); }
+.ai-job-list progress { width: 100%; }
+.ai-job-error { color: var(--luso-color-danger, #c0533a); font-size: .85rem; }

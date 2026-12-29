@@ -10,7 +10,7 @@ from datetime import datetime
 from . import config
 
 FIELDS = ["id", "crop_file", "text", "predicted", "confidence", "was_correct",
-          "source_image", "x", "y", "w", "h", "timestamp"]
+          "source_image", "document_id", "scribe_id", "x", "y", "w", "h", "timestamp"]
 _lock = threading.Lock()
 
 

@@ -1,0 +1,47 @@
+/* Identidade da freguesia (mapa e organização territorial). Tokens do design system. */
+.place-card { display: grid; gap: 10px; }
+.place-card-header { display: flex; gap: 12px; align-items: flex-start; }
+.place-card-header h3 { margin: 2px 0 6px; font-size: 1.25rem; }
+.place-arms { flex: none; display: grid; place-items: center; width: 72px; height: 80px; border-radius: var(--luso-radius-card); background: var(--luso-color-surface-subtle); color: var(--luso-color-text-secondary); overflow: hidden; }
+.place-arms img { width: 100%; height: 100%; object-fit: contain; }
+.place-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.place-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-size: .8125rem; color: var(--luso-color-text); }
+.place-line.muted, .place-extract { color: var(--luso-color-text-secondary); }
+.place-extract { margin: 0; font-size: .8125rem; line-height: 1.5; }
+.place-progress { display: grid; gap: 4px; font-size: .8125rem; }
+.place-progress progress { width: 100%; }
+.place-collections { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.place-collections a { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--luso-color-border); border-radius: var(--luso-radius-control); color: var(--luso-color-text); font-size: .8125rem; text-decoration: none; }
+.place-collections a:hover { border-color: var(--luso-color-border-control); background: var(--luso-color-hover); }
+.place-collections small { display: block; margin-top: 2px; color: var(--luso-color-text-secondary); }
+.place-collections.large a { font-size: .875rem; padding: 10px 12px; }
+.place-card-footer { display: grid; gap: 6px; }
+.heraldry-credit { color: var(--luso-color-text-secondary); font-size: .75rem; }
+.heraldry-credit a { display: inline-flex; align-items: center; gap: 3px; }
+.place-identity { display: grid; gap: 18px; }
+.place-section { display: grid; gap: 10px; }
+.place-section h3 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; }
+.place-section h3 small { color: var(--luso-color-text-secondary); font-weight: 400; }
+.place-facts { display: flex; flex-wrap: wrap; gap: 16px; }
+.place-facts small { display: block; color: var(--luso-color-text-secondary); font-size: .75rem; }
+.heraldry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.heraldry-figure { display: grid; gap: 8px; margin: 0; padding: 12px; border: 1px solid var(--luso-color-border); border-radius: var(--luso-radius-card); background: var(--luso-color-surface); }
+.heraldry-figure img { width: 100%; max-height: 220px; object-fit: contain; background: #fff; border-radius: var(--luso-radius-control); }
+.heraldry-figure figcaption { font-size: .8125rem; line-height: 1.5; color: var(--luso-color-text-secondary); }
+.heraldry-figure figcaption strong { display: block; color: var(--luso-color-text); }
+.heraldry-steps { display: grid; gap: 6px; margin: 0; padding-left: 18px; font-size: .8125rem; }
+.heraldry-steps small { display: block; color: var(--luso-color-text-secondary); }
+.place-wikipedia p { margin: 0 0 6px; font-size: .875rem; line-height: 1.6; }
+.place-wikipedia small { color: var(--luso-color-text-secondary); font-size: .75rem; }
+.place-admin { padding: 10px 12px; border: 1px dashed var(--luso-color-border-control); border-radius: var(--luso-radius-card); }
+.place-admin summary { cursor: pointer; font-size: .875rem; font-weight: 600; }
+.place-admin summary small { color: var(--luso-color-text-secondary); font-weight: 400; }
+.place-admin[open] { display: grid; gap: 10px; }
+.place-import { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.place-import label { flex: 1 1 260px; display: grid; gap: 4px; font-size: .8125rem; }
+.place-preview { display: grid; gap: 6px; justify-items: start; padding: 10px; border-radius: var(--luso-radius-control); background: var(--luso-color-surface-subtle); }
+.place-preview img { max-height: 120px; background: #fff; }
+.place-tabs { display: flex; gap: 4px; margin: 12px 0; border-bottom: 1px solid var(--luso-color-border); }
+.place-tabs button { padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--luso-color-text-secondary); font-size: .875rem; cursor: pointer; }
+.place-tabs button[aria-selected="true"] { color: var(--luso-color-text); border-bottom-color: var(--luso-color-accent); font-weight: 600; }
+.map-tooltip .map-tooltip-arms { display: block; width: 48px; height: 52px; object-fit: contain; margin-bottom: 4px; background: #fff; border-radius: 4px; }

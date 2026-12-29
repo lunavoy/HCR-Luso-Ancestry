@@ -1,0 +1,9 @@
+.source-selection {padding: 1rem; border: 1px solid #819b903d; border-radius: 12px; margin: .8rem 0; min-width: 0; overflow-wrap: anywhere}
+.source-selection summary {cursor:pointer; font-weight:600}
+.source-selection > label,.source-selection > strong,.source-selection > div > a {display:block; margin:.45rem 0}
+.source-selection > div {margin:.75rem 0}
+.source-selection input[type=radio] {width:auto; accent-color:#316450}
+.source-selection input:not([type=radio]),.source-selection select {display:block;max-width:100%;padding:.55rem;border:1px solid #819b9080;border-radius:6px;color:inherit;background:transparent}
+.period-fields {display:flex;gap:.75rem;align-items:end;flex-wrap:wrap}
+.period-fields input[type=number] {width:8rem}
+.source-selection .chip {margin-left:.6rem}

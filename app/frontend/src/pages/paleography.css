@@ -1,0 +1,51 @@
+
+@layer legacy {
+.paleography-page { max-width: 1900px; }
+.glyph-source-picker, .glyph-line-picker { display: flex; gap: 18px; align-items: end; margin: 20px 0; }
+.glyph-source-picker label { flex: 1; }
+.glyph-line-picker label { flex: 1; }
+.glyph-source-picker label, .glyph-line-picker label, .glyph-identification label, .glyph-crop label { display: grid; gap: 7px; font-size: 13px; color: var(--text-secondary); }
+.paleography-page select, .paleography-page input, .paleography-page textarea { width: 100%; min-width: 0; padding: 9px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 5px; }
+.glyph-workflow { display: flex; flex-wrap: wrap; gap: 20px; border-block: 1px solid var(--border); padding: 14px 0; font-size: 13px; color: var(--text-secondary); }
+.glyph-workflow strong { color: var(--accent); }
+.glyph-workbench { display: grid; grid-template-columns: 180px minmax(300px, 1fr) 290px; gap: 16px; align-items: start; }
+.glyph-list, .glyph-identification, .glyph-context, .glyph-crop, .glyph-empty { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+.paleography-page h2 { font-size: 15px; margin: 0 0 14px; }
+.glyph-list { max-height: 850px; overflow-y: auto; }
+.glyph-list > .primary-button { width: 100%; margin-bottom: 12px; }
+.glyph-list-item { display: flex; width: 100%; align-items: center; text-align: left; gap: 10px; margin: 8px 0; padding: 12px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-subtle); color: var(--text); }
+.glyph-list-item.is-selected { border-color: var(--accent); background: var(--accent-soft); }
+.glyph-list-item > strong { font-family: var(--font-serif); font-size: 27px; min-width: 24px; }
+.glyph-list-item small { display: block; font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+.glyph-list p, .glyph-identification p, .glyph-context p, .glyph-crop p, .glyph-empty p { font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+.glyph-visual { min-width: 0; display: grid; gap: 16px; }
+.glyph-editor { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.glyph-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 10px; }
+.glyph-tools button { padding: 7px 9px; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text); border-radius: 4px; font-size: 12px; }
+.glyph-tools button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.glyph-tools span { font-size: 12px; min-width: 42px; text-align: center; }
+.glyph-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 5px; font-size: 12px; color: var(--text-secondary); }
+.paleography-page .glyph-toggle input { width: auto; margin: 0; }
+.glyph-identification .glyph-active-label { padding: 8px; background: var(--accent-soft); color: var(--accent); border-radius: 4px; }
+.glyph-hint { font-size: 12px; color: var(--text-secondary); padding: 0 12px; }
+.glyph-canvas { height: 340px; background: var(--canvas); position: relative; touch-action: none; }
+.glyph-image-status { position: absolute; inset: 20px; color: #fff; pointer-events: none; z-index: 1; }
+.glyph-identification fieldset { padding: 0; margin: 0; border: 0; display: grid; gap: 13px; }
+.glyph-identification legend { font-size: 11px; color: var(--text-tertiary); margin-bottom: 16px; }
+.glyph-identification output { padding: 8px; background: var(--surface-muted); border-radius: 4px; font: 12px var(--font-mono); overflow-wrap: anywhere; }
+.glyph-validation { display: grid; gap: 12px; border-top: 1px solid var(--border); margin-top: 20px; padding-top: 18px; }
+.glyph-validation small { color: var(--text-tertiary); }
+.glyph-delete { border: 0; background: transparent; color: var(--danger); text-align: left; padding: 0; }
+.glyph-crop img { display: block; max-width: 100%; max-height: 200px; min-height: 64px; object-fit: contain; margin: 20px 0; background: #fff; border: 1px solid var(--border); }
+.glyph-crop label { max-width: 260px; }
+.glyph-transcription { font: 18px/1.6 var(--font-serif) !important; color: var(--text) !important; white-space: pre-wrap; }
+.glyph-notice { padding: 12px; background: var(--success-soft); color: var(--success); border-radius: 6px; }
+.glyph-history { max-height: 80vh; overflow: auto; width: min(700px, 95vw); }
+.glyph-history article { padding: 15px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.glyph-history p, .glyph-history small { font-size: 12px; }
+.glyph-detached { display: flex; flex-wrap: wrap; gap: 15px; align-items: center; border-top: 1px solid var(--border); padding: 14px 0; font-size: 12px; }
+.glyph-detached img { max-width: 100px; max-height: 70px; }
+.glyph-empty { margin-top: 25px; max-width: 900px; line-height: 1.8; }
+@media (max-width: 1250px) { .glyph-workbench { grid-template-columns: 150px minmax(250px, 1fr); } .glyph-identification { grid-column: 1 / -1; } .glyph-identification fieldset { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .glyph-workbench { grid-template-columns: 1fr; } .glyph-list { max-height: 220px; } .glyph-identification fieldset { grid-template-columns: 1fr; } .glyph-source-picker { flex-direction: column; align-items: stretch; } .glyph-canvas { height: 280px; } }
+}

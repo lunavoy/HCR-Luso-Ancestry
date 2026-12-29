@@ -1,0 +1,8 @@
+# Versões verificadas no ambiente Python existente para o Sprint 01.
+# Complementa requirements.txt; não altera os modelos Kraken ou a instalação CUDA.
+fastapi==0.162.0
+supabase==2.34.0
+opencv-python-headless==5.0.0.93
+numpy==2.4.6
+pillow==13.0.0
+shapely==2.1.2

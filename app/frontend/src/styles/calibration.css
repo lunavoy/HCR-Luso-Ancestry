@@ -1,0 +1,69 @@
+/* Calibragem silenciosa — usa os tokens e componentes do design system (--luso-*). */
+.calibration-page .disclosure { margin-bottom: var(--luso-space-24); }
+.calibration-bands { display: grid; gap: var(--luso-space-8); margin: var(--luso-space-12) 0 0; padding: 0; list-style: none; color: var(--luso-color-text-secondary); font-size: .875rem; }
+.calibration-bands li { display: flex; align-items: center; gap: var(--luso-space-8); }
+.calibration-stats { margin-bottom: var(--luso-space-32); }
+.calibration-stats .stat-card { display: grid; gap: var(--luso-space-4); }
+.calibration-stats .stat-card small { color: var(--luso-color-text-muted); font-size: .8125rem; }
+.calibration-results { container-type: inline-size; }
+.calibration-table { width: 100%; border-collapse: collapse; background: var(--luso-color-surface); }
+.calibration-table th, .calibration-table td { padding: 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--luso-color-border); }
+.calibration-table th { color: var(--luso-color-text-secondary); font-size: .875rem; }
+.calibration-table .calibration-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; }
+.calibration-kinds li { display: flex; justify-content: space-between; gap: 8px; }
+.calibration-table .calibration-rate { min-width: 0; }
+.calibration-table td { overflow-wrap: anywhere; }
+@container (max-width: 960px) {
+  .calibration-table, .calibration-table tbody { display: block; background: transparent; }
+  .calibration-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .calibration-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; padding: 20px; margin-bottom: 12px; background: var(--luso-color-surface); border: 1px solid var(--luso-color-border); border-radius: 12px; }
+  .calibration-table td { padding: 0; border: 0; }
+  .calibration-table td:first-child { grid-column: 1 / -1; }
+  .calibration-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 8px; font-size: .8125rem; font-weight: 600; color: var(--luso-color-text-secondary); }
+}
+@container (max-width: 560px) {
+  .calibration-table tr { grid-template-columns: minmax(0, 1fr); }
+}
+.calibration-person { display: flex; align-items: flex-start; gap: var(--luso-space-8); padding: 0; border: 0; background: none; color: var(--luso-color-text); font: inherit; text-align: left; cursor: pointer; }
+.calibration-person span { display: grid; gap: 2px; }
+.calibration-person small, .calibration-rate small { color: var(--luso-color-text-muted); font-size: .8125rem; }
+.calibration-person:hover strong { text-decoration: underline; }
+.calibration-rate { display: grid; gap: var(--luso-space-4); min-width: 160px; }
+.calibration-rate strong { font: 420 1.375rem/1.1 var(--luso-font-editorial); }
+.calibration-kinds { display: grid; grid-template-columns: repeat(2, auto); gap: 2px var(--luso-space-12); margin: 0; padding: 0; list-style: none; font-size: .8125rem; color: var(--luso-color-text-secondary); }
+.calibration-kinds strong { color: var(--luso-color-text); }
+.calibration-status { display: grid; gap: var(--luso-space-8); justify-items: start; }
+.calibration-detail-row td { background: var(--luso-color-surface-subtle); }
+.calibration-attempts { display: grid; gap: var(--luso-space-12); margin: 0; padding-left: var(--luso-space-24); }
+.calibration-attempt { display: grid; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--luso-color-border); }
+.calibration-attempt:last-child { border-bottom: 0; }
+.calibration-attempt-meta > span:first-child { flex: 1 1 18rem; overflow-wrap: anywhere; }
+.calibration-diff { margin: 0; font: 400 1.0625rem/1.6 var(--luso-font-editorial); white-space: pre-wrap; }
+.calibration-diff mark { border-radius: 3px; padding: 0 1px; color: inherit; }
+.calibration-diff mark.is-replace { background: var(--luso-color-warning-bg); box-shadow: inset 0 -2px 0 var(--luso-color-warning); }
+.calibration-diff mark.is-missing { background: var(--luso-color-danger-bg); box-shadow: inset 0 -2px 0 var(--luso-color-danger); }
+.calibration-diff mark.is-extra { background: var(--luso-color-info-bg); text-decoration: line-through; }
+.calibration-attempt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--luso-space-8); margin: 0; color: var(--luso-color-text-muted); font-size: .8125rem; }
+/* Tela de correção (ainda não exposta ao colaborador). */
+.calibration-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--luso-space-16); }
+.calibration-lines li { display: grid; gap: var(--luso-space-8); }
+.calibration-lines li.is-done { opacity: .6; }
+.calibration-lines form { display: flex; gap: var(--luso-space-8); }
+.calibration-done { display: flex; align-items: center; gap: var(--luso-space-8); margin: 0; color: var(--luso-color-success); }
+.calibration-progress { color: var(--luso-color-text-muted); margin: 0; }
+.calibration-empty { display: flex; align-items: center; gap: var(--luso-space-12); flex-wrap: wrap; }
+/* Pendências: linhas lidas por colaboradores, à espera da leitura da administração. */
+.calibration-tabs { margin-bottom: var(--luso-space-8); }
+.calibration-pending { display: grid; gap: var(--luso-space-16); }
+.calibration-pending-intro { margin: 0; color: var(--luso-color-text-secondary); }
+.calibration-pending-card { display: grid; gap: var(--luso-space-12); padding: var(--luso-space-24); background: var(--luso-color-surface); border: 1px solid var(--luso-color-border); }
+.calibration-pending-source { margin: 0; font: 500 .75rem/1.4 var(--luso-font-mono); letter-spacing: .06em; color: var(--luso-color-text-muted); text-transform: uppercase; }
+.calibration-readings { display: grid; gap: var(--luso-space-8); margin: 0; padding: 0; list-style: none; }
+.calibration-readings li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--luso-space-8); }
+.calibration-readings small { color: var(--luso-color-text-muted); font-size: .8125rem; }
+.calibration-reading-text { flex: 1 1 280px; font: 400 1.0625rem/1.5 var(--luso-font-editorial); color: var(--luso-color-text); }
+.calibration-readings .is-ai .calibration-reading-text { color: var(--luso-color-text-muted); }
+.calibration-reading-text.is-doubt { display: inline-flex; align-items: center; gap: var(--luso-space-4); font-family: var(--luso-font-interface); font-size: .875rem; color: var(--luso-color-text-muted); }
+.calibration-review { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--luso-space-12); }
+.calibration-review label { display: grid; gap: var(--luso-space-4); flex: 1 1 320px; font-size: .8125rem; font-weight: 600; color: var(--luso-color-text-secondary); }
+.calibration-review input { font: 400 1.0625rem/1.5 var(--luso-font-editorial); }

@@ -40,6 +40,31 @@ def executable() -> str:
     return resolved
 
 
+_DEVICE: str | None = None
+_DEVICE_CHECKED = False
+
+
+def device() -> str | None:
+    """Dispositivo para `kraken -d`: GPU quando houver, sem precisar configurar.
+
+    `KRAKEN_DEVICE` manda quando definido (`cpu`, `cuda:0`...). Sem ele, usa a
+    primeira GPU CUDA disponível; sem GPU (ou sem torch, como na Vercel),
+    devolve None e o Kraken fica no processador.
+    """
+    global _DEVICE, _DEVICE_CHECKED
+    configured = (os.environ.get("KRAKEN_DEVICE") or "").strip()
+    if configured and configured.lower() != "auto":
+        return configured
+    if not _DEVICE_CHECKED:
+        try:
+            import torch
+            _DEVICE = "cuda:0" if torch.cuda.is_available() else None
+        except Exception:
+            _DEVICE = None
+        _DEVICE_CHECKED = True
+    return _DEVICE
+
+
 def _require_file(path: Path, label: str) -> None:
     if not path.is_file():
         raise KrakenError(f"{label} não encontrado: {path}")
@@ -91,6 +116,7 @@ def run_pipeline(
             capture_output=True,
             text=True,
             timeout=timeout,
+            env={**os.environ, "PYTHONUTF8": "1"},
         )
     except subprocess.TimeoutExpired as exc:
         raise KrakenError(

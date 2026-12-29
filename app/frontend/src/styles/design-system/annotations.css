@@ -1,0 +1,23 @@
+/* Generated annotation palette: constant over document images in both themes. */
+:root {
+  --luso-annotation-gold: #FFE600;
+  --luso-annotation-goldBright: #FFF500;
+  --luso-annotation-ochre: #FFB800;
+  --luso-annotation-honey: #FFD000;
+  --luso-annotation-blue: #28A5FF;
+  --luso-annotation-sky: #00D9FF;
+  --luso-annotation-green: #00F5A0;
+  --luso-annotation-sage: #A3FF12;
+  --luso-annotation-red: #FF5277;
+  --luso-annotation-rose: #FF55C8;
+  --luso-annotation-pink: #EF78FF;
+  --luso-annotation-terracotta: #FF884D;
+  --luso-annotation-record: #FFF500;
+  --luso-annotation-region: #FFE600;
+  --luso-annotation-line: #00A6FF;
+  --luso-annotation-lineOutline: #38FFF5;
+  --luso-annotation-lineOutlineFocus: #FF99E7;
+  --luso-annotation-word: #00F5A0;
+  --luso-annotation-focus: #FF55E6;
+  --luso-annotation-danger: #FF453A;
+}

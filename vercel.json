@@ -1,0 +1,24 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci --prefix app/frontend",
+  "buildCommand": "npm run build:pages --prefix app/frontend",
+  "outputDirectory": "app/frontend/dist",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 300,
+      "excludeFiles": "{app/frontend/**,site/**,design-system/**,tests/**,docs/**,**/__pycache__/**,**/*.pyc}"
+    }
+  },
+  "redirects": [
+    { "source": "/", "destination": "/site/", "permanent": false },
+    { "source": "/site", "destination": "/site/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/health", "destination": "/api/index" },
+    { "source": "/((?!api/|site/|assets/).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
+}

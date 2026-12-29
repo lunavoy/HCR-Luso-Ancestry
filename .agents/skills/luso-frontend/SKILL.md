@@ -1,0 +1,21 @@
+---
+name: luso-frontend
+description: Auditar e corrigir a conformidade do aplicativo e do site Luso Ancestry com o design system vigente, comparar mudanças quinzenais, manter tokens e componentes e revisar árvores, parentescos e linhas do tempo. Use também em alterações visuais compartilhadas deste projeto.
+---
+
+# Auditoria do frontend Luso Ancestry
+
+Trabalhe na raiz do projeto. Leia AGENTS.md, [regras e livros](../../../design-system/auditoria.md) e design-system/README.md. Em uma alteração pontual, use as verificações relevantes sem avançar a referência quinzenal.
+
+## Auditoria completa
+
+1. Execute `node .agents/skills/luso-frontend/scripts/audit.mjs` **antes** de sincronizar. No diretório indicado, leia review.json e pendencias.md, se existir. Compare changes com git status, git diff, git diff --cached e git log desde o head de baseline.json. Os hashes cobrem também arquivos novos e trabalho sem commit. Na primeira visita examine tudo. Se o guia mudou, reavalie também consumidores inalterados. Revise alterações locais antes de editar ou regenerar saídas.
+2. Agrupe components e findings por tela e controle. Priorize pendências, alterações e componentes compartilhados. Cor literal ou medida fora da escala pede inspeção. Verifique escopo, herança, variantes, CSS legado e estilo computado. Zero sinais não prova conformidade. Compare os três CSS gerados do site e do app com a fonte, incluindo o mapeamento de scripts/sync-design-system.mjs.
+3. Use o Vite do projeto em localhost:5173 ou inicie npm run dev em app/frontend. Consulte design-system/README.md para Playwright e use Chrome. Rode na raiz `node scripts/check-design-system.mjs --screens` e `node scripts/check-design-system.mjs`. São verificações independentes com API simulada. A primeira lê as rotas de App.tsx, testa 1440 e 390 px nos dois temas e grava screens.json e PNGs em .tmp/design-system-qa. Confira rotas não literais, parâmetros, redirecionamentos, outras entradas HTML, seções e idiomas do site. Verifique visualmente as capturas, role abaixo da dobra e abra estados de diálogo, vazio, erro, carregamento e sucesso. Confira teclado, toque, foco, navegação, texto longo e distinção de permissões. Não aprove uma rota pelo carregamento da moldura. Investigue alertas e erros com dados sintéticos coerentes antes de atribuí-los à aplicação.
+4. Execute `node .agents/skills/luso-frontend/scripts/kinship.mjs` com Node 24 e `node scripts/check-design-system.mjs --screens --family`. Inspecione family.json e timeline-*.png. O teste geométrico mede cartões e coordenadas. Verifique separadamente conectores, repetição de pessoas e cronologia com os casos do guia. Inclua componentes GenealogyCanvas, FamilyTimeline, PersonLifeTimeline e YearTimeline quando aplicáveis.
+5. Preserve evidências antes de repetir testes que substituem capturas. Corrija desvios confirmados na origem compartilhada ou no consumidor responsável. Preserve semântica documental, dados, permissões e edições locais independentes. Ao alterar o padrão, documente a decisão e a versão, atualize o guia resumido e sincronize as duas saídas. Rode npm run build em app/frontend e repita os testes afetados. Não publique nem use registros reais.
+6. Registre data, cobertura por rota e componente, conformes verificados, correções, exceções justificadas e pendências com arquivo, evidência e próximo teste. Mantenha a lista aberta em pendencias.md no diretório do relatório, inclusive para itens bloqueados sem mudança de código. Guarde review.json com data antes do próximo inventário. Só após revisar as mudanças e registrar o que falta, execute `node .agents/skills/luso-frontend/scripts/audit.mjs --save`. Se a revisão for interrompida, mantenha a referência anterior. Informe os resultados e limitações. A periodicidade vem da automação local.
+
+## Fichas de Geografia
+
+Na auditoria quinzenal, execute também `node scripts/check-design-system.mjs --geography`. Confira os seis níveis do catálogo e as sete abas em ambos os temas. A hierarquia da capa permanece vigente ao consultar mapas antigos. Verifique a precisão das datas, os créditos no rodapé e a distinção entre recenseamento, moradores, nascimentos e sepultamentos. Os testes usam dados simulados. Confirme as fontes e os livros de uma ficha real em modo de leitura.

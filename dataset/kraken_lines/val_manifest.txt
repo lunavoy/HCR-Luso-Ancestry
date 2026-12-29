@@ -1,0 +1,4 @@
+F:\teste\dataset\kraken_lines\val\line_0b0a23d72058586f.png
+F:\teste\dataset\kraken_lines\val\line_1be9db4a0b67555a.png
+F:\teste\dataset\kraken_lines\val\line_95775ed44da65049.png
+F:\teste\dataset\kraken_lines\val\line_ce804c8394345c10.png

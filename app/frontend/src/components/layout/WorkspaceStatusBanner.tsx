@@ -6,7 +6,7 @@ export function WorkspaceStatusBanner() {
   const error = useAppStore(state => state.workspaceError)
   const loadWorkspace = useAppStore(state => state.loadWorkspace)
 
-  if (status === 'loading') return <div className="workspace-banner" role="status"><RefreshCw className="spin" size={15} /> A carregar coleções do Supabase…</div>
+  if (status === 'loading') return <div className="workspace-banner" role="status"><RefreshCw className="spin" size={15} /> Carregando os livros do acervo…</div>
   if (status !== 'error') return null
   return (
     <div className="workspace-banner is-error" role="alert">

@@ -4,8 +4,10 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
+import httpx
+from .table_trace import observe_rest
 from dotenv import load_dotenv
-from supabase import Client, create_client
+from supabase import Client, ClientOptions, create_client
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 load_dotenv(PROJECT_ROOT / ".env")
@@ -47,4 +49,15 @@ def get_supabase_client() -> Client:
         )
 
     validate_server_key(key)
-    return create_client(url, key)
+    # The shared HTTP/2 connection was terminating under concurrent reads and
+    # writes (Cloudflare 400 / GOAWAY). Keep independent HTTP/1.1 connections
+    # in a bounded pool; TLS verification remains enabled.
+    http_client = httpx.Client(
+        event_hooks={"response": [observe_rest]},
+        http2=False,
+        timeout=httpx.Timeout(60.0, connect=15.0, pool=15.0),
+        limits=httpx.Limits(max_connections=32, max_keepalive_connections=16),
+    )
+    return create_client(url, key, options=ClientOptions(
+        httpx_client=http_client, auto_refresh_token=False, persist_session=False,
+    ))

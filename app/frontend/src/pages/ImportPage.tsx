@@ -2,11 +2,12 @@ import { AlertTriangle, ArrowLeft, Check, FileImage, Trash2, UploadCloud, X } fr
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { apiDataService } from '../services/dataService'
+import { sha256Hex } from '../services/imageCache'
 import { useAppStore } from '../stores/useAppStore'
 import type { ImportCandidate } from '../types/domain'
 import { formatBytes } from '../utils/format'
 
-const acceptedTypes = ['image/jpeg', 'image/png', 'image/tiff']
+const acceptedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/tiff']
 
 async function inspectFile(file: File): Promise<ImportCandidate> {
   const previewUrl = URL.createObjectURL(file)
@@ -20,9 +21,11 @@ async function inspectFile(file: File): Promise<ImportCandidate> {
   if (!acceptedTypes.includes(file.type)) return { ...candidate, error: 'Formato não suportado', state: 'error' }
   try {
     const bitmap = await createImageBitmap(file)
-    const result = { ...candidate, width: bitmap.width, height: bitmap.height }
+    const width = bitmap.width
+    const height = bitmap.height
     bitmap.close()
-    return result
+    const sha256 = await sha256Hex(file)
+    return { ...candidate, width, height, sha256 }
   } catch {
     return { ...candidate, error: file.type === 'image/tiff' ? 'Pré-visualização TIFF indisponível no navegador' : 'Imagem inválida', state: 'error' }
   }
@@ -36,6 +39,7 @@ export function ImportPage() {
   const [candidates, setCandidates] = useState<ImportCandidate[]>([])
   const [dragging, setDragging] = useState(false)
   const [importError, setImportError] = useState('')
+  const [missingFields, setMissingFields] = useState<string[]>([])
   const intervalRef = useRef<number | undefined>(undefined)
   const candidatesRef = useRef<ImportCandidate[]>([])
 
@@ -47,6 +51,17 @@ export function ImportPage() {
     candidatesRef.current.forEach(candidate => URL.revokeObjectURL(candidate.previewUrl))
     if (intervalRef.current) window.clearInterval(intervalRef.current)
   }, [])
+
+  // IMP-03: sem metadados obrigatórios nenhuma imagem pode ser associada ao livro.
+  useEffect(() => {
+    let cancelled = false
+    setMissingFields(['verificação de metadados em andamento'])
+    if (!documentId) return
+    apiDataService.getDocumentMissingRequired(documentId)
+      .then(result => { if (!cancelled) setMissingFields(result.missing ?? []) })
+      .catch(() => { if (!cancelled) setMissingFields(['não foi possível verificar os metadados; recarregue a página']) })
+    return () => { cancelled = true }
+  }, [documentId])
 
   const addFiles = async (files: FileList | File[]) => {
     const inspected = await Promise.all(Array.from(files).map(inspectFile))
@@ -62,10 +77,14 @@ export function ImportPage() {
     setImportError('')
     const valid = candidates.filter(candidate => !candidate.error)
     try {
-      const pages = await apiDataService.importImages(documentId, valid.map(candidate => candidate.file))
+      const pages = await apiDataService.importLocalImages(documentId, valid.map(candidate => ({
+        file: candidate.file, width: candidate.width, height: candidate.height, sha256: candidate.sha256,
+      })))
       setCandidates(current => current.map(candidate => candidate.error ? candidate : { ...candidate, state: 'complete', progress: 100 }))
       addPages(pages)
-      window.setTimeout(() => navigate(`/documents/${documentId}`), 700)
+      // IMP-04: o documento entra diretamente no visualizador após a importação.
+      const first = pages[0]
+      navigate(first ? `/viewer/${first.id}` : `/documents/${documentId}`)
     } catch (reason) {
       setImportError(reason instanceof Error ? reason.message : 'Falha ao importar as imagens.')
       setCandidates(current => current.map(candidate => candidate.state === 'uploading' ? { ...candidate, state: 'ready', progress: 0 } : candidate))
@@ -78,8 +97,14 @@ export function ImportPage() {
     <main className="page-shell import-page">
       <Link className="back-link" to={`/documents/${documentId}`}><ArrowLeft size={15} /> {document?.title ?? 'Livro'}</Link>
       <section className="page-heading"><p className="eyebrow">Entrada de acervo</p><h1>Importar imagens</h1><p>Os originais serão preservados sem redimensionamento ou compressão.</p></section>
+      {missingFields.length > 0 && (
+        <p className="error-text">
+          O livro está sem metadados obrigatórios: {missingFields.join(', ')}.
+          {' '}Complete-os na coleção ou no livro antes de associar imagens.
+        </p>
+      )}
       <div
-        className={`drop-zone ${dragging ? 'is-dragging' : ''}`}
+        className={`drop-region ${dragging ? 'is-dragging' : ''}`}
         onDragEnter={event => { event.preventDefault(); setDragging(true) }}
         onDragOver={event => event.preventDefault()}
         onDragLeave={() => setDragging(false)}
@@ -87,12 +112,12 @@ export function ImportPage() {
       >
         <UploadCloud size={28} />
         <h2>Arraste imagens para esta área</h2>
-        <p>JPG, JPEG, PNG ou TIFF · nomes originais preservados</p>
-        <label className="secondary-button">Selecionar ficheiros<input hidden multiple accept=".jpg,.jpeg,.png,.tif,.tiff" onChange={event => event.target.files && void addFiles(event.target.files)} type="file" /></label>
+        <p>JPG, JPEG, PNG, WEBP ou TIFF · nomes originais preservados</p>
+        <label className="secondary-button">Selecionar arquivos<input hidden multiple accept=".jpg,.jpeg,.png,.webp,.tif,.tiff" onChange={event => event.target.files && void addFiles(event.target.files)} type="file" /></label>
       </div>
       {candidates.length > 0 && (
         <section className="import-queue">
-          <div className="section-heading"><div><h2>Fila de importação</h2><p>{candidates.length} ficheiros selecionados · {formatBytes(candidates.reduce((sum, item) => sum + item.file.size, 0))}</p></div><button className="quiet-button" onClick={() => setCandidates([])} type="button"><Trash2 size={15} /> Limpar fila</button></div>
+          <div className="section-heading"><div><h2>Fila de importação</h2><p>{candidates.length} arquivos selecionados · {formatBytes(candidates.reduce((sum, item) => sum + item.file.size, 0))}</p></div><button className="quiet-button" onClick={() => setCandidates([])} type="button"><Trash2 size={15} /> Limpar fila</button></div>
           <div className="queue-list">
             {candidates.map(candidate => (
               <div className="queue-item" key={candidate.id}>
@@ -104,7 +129,7 @@ export function ImportPage() {
               </div>
             ))}
           </div>
-          <div className="queue-footer"><span>{importError ? <span className="error-text"><AlertTriangle size={15} /> {importError}</span> : 'As imagens são enviadas para o Supabase Storage.'}</span><button className="primary-button" disabled={!candidates.some(candidate => !candidate.error) || candidates.some(candidate => candidate.state === 'uploading')} onClick={() => void importFiles()} type="button"><UploadCloud size={16} /> Importar {candidates.filter(candidate => !candidate.error).length} imagens</button></div>
+          <div className="queue-footer"><span>{importError ? <span className="error-text"><AlertTriangle size={15} /> {importError}</span> : 'Os arquivos ficam na cache do navegador; o servidor recebe apenas metadados.'}</span><button className="primary-button" disabled={missingFields.length > 0 || !candidates.some(candidate => !candidate.error) || candidates.some(candidate => candidate.state === 'uploading')} onClick={() => void importFiles()} type="button"><UploadCloud size={16} /> Importar {candidates.filter(candidate => !candidate.error).length} imagens</button></div>
         </section>
       )}
     </main>

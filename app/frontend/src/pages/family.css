@@ -1,0 +1,124 @@
+.kin {
+  --leaf: #235a49;
+  --line: #d5dfd6;
+  width: min(100%, 1200px);
+  margin: 0 auto;
+  padding: clamp(14px, 3vw, 36px);
+  color: #213e35;
+  font-size: 15px;
+  overflow: auto;
+}
+.kin header,
+.kin-tools,
+.kin footer,
+.kin h1,
+.kin h2,
+.kin button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.kin header,
+.kin footer {
+  justify-content: space-between;
+}
+.kin h1,
+.kin h2 {
+  font-family: Georgia, serif;
+  margin: 8px 0;
+}
+.kin h1 {
+  font-size: 30px;
+  margin-right: auto;
+}
+.kin a {
+  color: var(--leaf);
+}
+.kin section,
+.kin details,
+.kin [role='status'] {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 14px 0;
+}
+.kin summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.kin button,
+.kin input,
+.kin select {
+  color: inherit;
+  background: white;
+  font: inherit;
+  border: 1px solid var(--line);
+  padding: 9px 12px;
+  border-radius: 9px;
+  max-width: 100%;
+  min-width: 0;
+}
+.kin button {
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+}
+.kin button:hover {
+  background: #edf4ef;
+}
+.kin button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.kin button.kin-primary {
+  background: var(--leaf);
+  color: white;
+}
+.kin-tools {
+  margin: 18px 0;
+}
+.kin-tools input {
+  flex: 1 1 215px;
+}
+.kin-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 200px;
+  overflow: auto;
+  margin: 10px 0;
+}
+.kin-fields {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+.kin-gedcom-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.kin label {
+  display: block;
+  font-size: 14px;
+  margin: 10px 0;
+}
+.kin label input:not([type='checkbox']),
+.kin label select,
+.kin label small {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+}
+
+.kin.kin-dialog { margin:auto; background:white; max-height:85dvh; width:min(92vw,670px); border-radius:16px; box-shadow:0 16px 60px #0002 }
+.kin-dialog button { margin:3px }
+.kin-dialog [role=status] {background:#eef5eb}
+.kin-review::backdrop { background: rgb(8 11 12 / 58%); }
+.kin.kin-review { border: 0; overflow: auto; }
+.kin-review-input { border: 0; margin: 0; min-width: 0; padding: 0; }
+.kin-review-field { border: 1px solid #dce3da; border-radius: 8px; margin: 0; min-width: 0; padding: 8px 12px; }
+.kin-review-field > legend { font-weight: 600; }
+.kin-review [aria-invalid='true'] { border-color: #a03b35; }

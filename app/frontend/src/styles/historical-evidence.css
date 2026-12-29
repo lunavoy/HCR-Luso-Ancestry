@@ -1,0 +1,24 @@
+.historical-panel { display: grid; gap: var(--luso-space-4, 16px); }
+.historical-panel header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.historical-panel h2 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.historical-panel p { margin: 0; }
+.historical-panel summary { cursor: pointer; color: var(--luso-color-accent, inherit); }
+.historical-form { display: grid; gap: 12px; margin-block: 8px; }
+.historical-form label:not(.historical-check) { display: grid; gap: 5px; min-width: 0; font-weight: 600; }
+.historical-form label > :is(input:not([type=checkbox]), select, textarea) {
+  width: 100%; min-width: 0; padding: 8px 10px; color: inherit; background: var(--luso-color-surface);
+  border: 1px solid var(--luso-color-border); border-radius: 5px; font: inherit; font-weight: 400;
+}
+.historical-form button { justify-self: start; }
+.historical-years { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 138px), 1fr)); }
+.historical-evidence-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.historical-evidence-list > li { display: grid; gap: 6px; padding-block: 12px; border-top: 1px solid var(--luso-color-border); overflow-wrap: anywhere; }
+.historical-evidence-title, .historical-secondary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.historical-secondary, .historical-facts { font-size: .875rem; }
+.historical-facts { display: grid; gap: 4px; margin-block: 8px; }
+.historical-place-sheet { display: grid; gap: 16px; margin-block-end: 20px; }
+.map-historical-perimeter {
+  fill: color-mix(in srgb, var(--luso-color-accent, #865626) 18%, transparent);
+  stroke: var(--luso-color-accent, #865626); stroke-width: 2; pointer-events: none;
+}
+.map-historical-perimeter.is-inferred { stroke-dasharray: 6 3; }

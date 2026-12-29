@@ -153,7 +153,7 @@ def _region_record(region: ET.Element, image_name: str, index: int) -> dict:
 
 
 def load_pagexml(path: Path, image_name: str | None = None) -> list[dict]:
-    """Lê regiões, linhas, baselines, palavras e transcrições de um PageXML."""
+    """Lê áreas, linhas, baselines, palavras e transcrições de um PageXML."""
     if not path.is_file():
         raise FileNotFoundError(f"PageXML não encontrado: {path}")
     try:

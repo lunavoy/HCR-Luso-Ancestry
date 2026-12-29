@@ -1,0 +1,278 @@
+.person-life-timeline {
+  min-width: 0;
+  padding: clamp(var(--luso-space-12), 2.2vw, var(--luso-space-24));
+  border: 1px solid var(--luso-color-border);
+  border-radius: var(--luso-radius-card);
+  background: var(--luso-color-surface-raised);
+}
+
+.life-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin: 0 0 var(--luso-space-12);
+  font: 650 1.25rem/1.3 var(--luso-font-editorial);
+}
+.life-heading h2 svg { flex: none; color: var(--luso-color-accent); }
+
+.person-life-map {
+  position: relative;
+  height: clamp(20rem, 42vw, 27rem);
+  overflow: hidden;
+  border: 1px solid var(--luso-color-border);
+  border-radius: var(--luso-radius-control);
+  background: color-mix(in srgb, var(--luso-color-azulejo) 24%, var(--luso-color-canvas));
+}
+
+.person-life-geography {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.person-life-geography path {
+  fill: var(--person-map-land, color-mix(in srgb, var(--luso-color-surface) 65%, var(--luso-color-gold-soft)));
+  stroke: color-mix(in srgb, var(--luso-color-border-control) 55%, var(--luso-color-surface));
+  stroke-width: .85;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+[data-theme='dark'] .person-life-map {
+  --person-map-land: color-mix(in srgb, var(--luso-color-surface-raised) 78%, var(--luso-color-text) 22%);
+}
+
+.person-life-geography .person-life-geography-area {
+  fill: color-mix(in srgb, var(--luso-color-azulejo) 18%, var(--luso-color-surface));
+  stroke: var(--luso-color-azulejo);
+}
+
+.person-life-geography .person-life-geography-area[data-selected='true'] {
+  fill: color-mix(in srgb, var(--luso-color-azulejo) 27%, var(--luso-color-surface));
+  stroke-width: 1.5;
+}
+
+.person-life-geography .person-life-geography-local {
+  fill: none;
+  stroke: color-mix(in srgb, var(--luso-color-border-control) 22%, var(--luso-color-surface));
+  stroke-width: .65;
+}
+
+.person-life-geography .person-life-geography-municipal {
+  fill: none;
+  stroke: color-mix(in srgb, var(--luso-color-border-control) 35%, var(--luso-color-surface));
+  stroke-width: .9;
+}
+
+.person-life-map-controls {
+  position: absolute;
+  z-index: 4;
+  top: var(--luso-space-8);
+  left: var(--luso-space-8);
+  display: grid;
+  gap: var(--luso-space-4);
+}
+
+.person-life-map-controls .icon-button {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-color: var(--luso-color-border);
+  background: var(--luso-color-surface-raised);
+  color: var(--luso-color-text);
+  box-shadow: var(--luso-shadow-100);
+}
+
+.person-life-map-controls .icon-button:enabled:hover { background: var(--luso-color-hover); }
+
+.person-life-pin {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--luso-space-4);
+  min-width: 2rem;
+  height: 2rem;
+  padding-inline: 6px;
+  translate: -50% -50%;
+  border: 1px solid var(--luso-color-surface-raised);
+  border-radius: var(--luso-radius-badge);
+  background: var(--luso-color-primary);
+  color: var(--luso-color-on-primary);
+  box-shadow: var(--luso-shadow-200);
+  font: 650 .75rem/1 var(--luso-font-interface);
+  cursor: pointer;
+}
+
+.person-life-pin[aria-current='location'], .person-life-pin:hover, .person-life-pin:focus-visible {
+  z-index: 2;
+  background: var(--luso-color-primary-hover);
+}
+
+.person-life-pin[data-focused='true'] { z-index: 2; }
+.person-life-pin:hover, .person-life-pin:focus-visible { z-index: 3; }
+
+.person-life-pin[aria-current='location'] {
+  outline: 2px solid var(--luso-color-focus);
+  outline-offset: 2px;
+}
+
+.person-life-pin small {
+  position: absolute;
+  top: calc(100% + var(--luso-space-4));
+  left: 50%;
+  width: max-content;
+  max-width: 9rem;
+  padding: 4px 7px;
+  translate: -50% 0;
+  border-radius: 6px;
+  background: var(--luso-color-surface-raised);
+  color: var(--luso-color-text);
+  box-shadow: var(--luso-shadow-100);
+  font: 600 .75rem/1.25 var(--luso-font-interface);
+  text-align: center;
+  pointer-events: none;
+}
+
+.person-life-pin:not(:hover, :focus-visible, [aria-current='location'], [data-focused='true']) small { display: none; }
+.person-life-pin:only-of-type small { display: block; }
+
+.person-life-map-note {
+  position: absolute;
+  right: var(--luso-space-8);
+  bottom: var(--luso-space-8);
+  max-width: calc(100% - var(--luso-space-16));
+  margin: 0;
+  padding: var(--luso-space-4) var(--luso-space-8);
+  border-radius: var(--luso-radius-control);
+  background: var(--luso-color-surface-raised);
+  color: var(--luso-color-text-secondary);
+  font-size: .75rem;
+}
+
+.person-life-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--luso-space-8) var(--luso-space-12);
+  margin-block: var(--luso-space-16);
+}
+
+.person-life-location-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--luso-space-4);
+  padding: var(--luso-space-4) var(--luso-space-8);
+  border: 1px solid var(--luso-color-border);
+  border-radius: var(--luso-radius-badge);
+  background: var(--luso-color-surface-subtle);
+  color: var(--luso-color-text-secondary);
+  font: 600 .8125rem/1.4 var(--luso-font-interface);
+  cursor: pointer;
+}
+
+.person-life-location-clear:hover { background: var(--luso-color-hover); color: var(--luso-color-text); }
+
+.person-life-entries {
+  margin: var(--luso-space-16) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person-life-entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: var(--luso-space-12);
+  padding-bottom: var(--luso-space-16);
+}
+
+.person-life-entry:not(:last-child)::before {
+  position: absolute;
+  top: 2rem;
+  bottom: 0;
+  left: calc(1rem - .5px);
+  width: 1px;
+  background: var(--luso-color-border);
+  content: '';
+}
+
+.person-life-entry:last-child { padding-bottom: 0; }
+
+.person-life-entry-icon {
+  position: relative;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid var(--luso-color-border);
+  border-radius: var(--luso-radius-badge);
+  background: var(--luso-color-surface-subtle);
+  color: var(--luso-color-text-secondary);
+}
+.person-life-entry-icon small { position: absolute; right: -3px; bottom: -3px; min-width: .72rem; height: .72rem; padding-inline: 1px; display: grid; place-items: center; border: 1px solid var(--luso-color-surface-raised); border-radius: 50%; background: var(--luso-color-surface-raised); color: var(--luso-color-text-secondary); font: 600 .52rem/1 var(--luso-font-interface); }
+
+.person-life-entry-icon[data-kind='birth'] { color: var(--luso-color-accent); }
+.person-life-entry-icon[data-kind='marriage'] { color: var(--luso-color-terracotta); }
+.person-life-entry-icon[data-kind='baptism'] { color: var(--luso-color-azulejo); }
+.person-life-entry h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; margin: 0 0 var(--luso-space-4); font: 650 1rem/1.4 var(--luso-font-interface); }
+.person-life-event-title {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.person-life-event-title:is(:hover, [aria-pressed='true']) { color: var(--luso-color-accent); }
+.person-life-event-title:focus-visible { outline: 2px solid var(--luso-color-focus); outline-offset: 3px; }
+.person-life-entry-age { color: var(--luso-color-text-secondary); font: 400 .8125rem/1.4 var(--luso-font-interface); }
+.person-life-entry p { margin: var(--luso-space-4) 0; font-size: .875rem; line-height: 1.45; }
+
+.person-life-entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--luso-space-4) var(--luso-space-12);
+  color: var(--luso-color-text-secondary);
+  font-size: .8125rem;
+}
+
+.person-life-entry-meta > span, .person-life-event-place, .person-life-source {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.person-life-event-place { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.person-life-event-place:hover { color: var(--luso-color-accent); }
+
+.person-life-entry-meta svg, .person-life-source svg { flex: none; align-self: center; }
+.person-life-source { margin-top: var(--luso-space-4); color: var(--luso-color-accent); font-size: .8125rem; }
+.person-life-source-action { width: 1.75rem; height: 1.75rem; justify-content: center; justify-self: end; margin-inline-start: auto; border: 1px solid var(--luso-color-border); border-radius: var(--luso-radius-control); }
+.person-life-source:hover { text-decoration: underline; }
+.person-life-empty { margin: var(--luso-space-12) 0 0; color: var(--luso-color-text-secondary); font-size: .875rem; }
+
+@media (max-width: 560px) {
+  .person-life-map { height: clamp(17rem, 75vw, 21rem); }
+}
+
+.person-life-source + .person-life-source { margin-inline-start: .8rem; }
+
+.pending-source { display:inline-flex; align-self:center; color:var(--luso-color-accent); cursor:help; }
+.life-heading,.life-navigation { display:flex; align-items:center; justify-content:space-between; gap:.5rem }
+.life-heading { margin-bottom:.75rem }
+.life-heading h2 { margin:0 }
+.life-add,.life-navigation button { display:inline-flex; align-items:center; justify-content:center; padding:.4rem; border-radius:999px; color:var(--luso-color-accent); background:transparent; border:1px solid var(--luso-color-border); cursor:pointer }
+.life-add span { max-width:0; opacity:0; overflow:hidden; white-space:nowrap; font-size:.82rem; transition:max-width .22s ease,opacity .18s ease,margin .22s ease }
+.life-add:is(:hover,:focus-visible) span { max-width:9rem; opacity:1; margin-inline:.35rem }
+.life-navigation { margin:.55rem 0 1rem }
+.life-navigation button:nth-child(2) { font-size:.8rem; border:none }
+.life-navigation button:disabled { color:var(--luso-color-text-secondary); cursor:default }
+.life-atlas .geo-map-stage { height:clamp(260px,40vh,390px); border-radius:10px; background:var(--luso-color-image-canvas) }
+.life-atlas .geo-pin circle { fill:var(--luso-color-accent);stroke:var(--luso-color-surface) }
+.life-atlas .geo-pin text { font-size:12px;fill:var(--luso-color-surface) }
+.life-atlas .geo-pin .atlas-caption { fill:var(--luso-color-text); stroke:var(--luso-color-surface); stroke-width:4px; paint-order:stroke; }
+.life-atlas small { display:block; margin-top:.4rem; font-size:.74rem; color:var(--luso-color-text-secondary) }
+@media (prefers-reduced-motion:reduce) { .life-add span {transition:none} }

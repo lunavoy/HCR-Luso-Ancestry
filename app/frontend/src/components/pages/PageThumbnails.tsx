@@ -1,36 +1,73 @@
-import { ChevronLeft, ChevronRight, PanelLeftClose } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import type { Page } from '../../types/domain'
-import { StatusBadge } from '../ui/StatusBadge'
+import { apiDataService } from '../../services/dataService'
+import { pollWhileVisible } from '../../utils/visiblePoll'
+import type { Page, PageWorkflowStage } from '../../types/domain'
+const stageLabels: Record<PageWorkflowStage, string> = {
+  segment: '1. Segmentar',
+  segmenting: 'Segmentando...',
+  'segmentation-error': '1. Falha na segmentação',
+  transcribe: '2. Transcrever',
+  validate: '3. Validar',
+  validated: 'Validada',
+}
 
-export function PageThumbnails({ pages, activePageId, onCollapse }: {
+const emptyWorkflow: Record<string, PageWorkflowStage> = {}
+
+export function useDocumentWorkflow(documentId: string | undefined, refreshKey: string) {
+  const [workflow, setWorkflow] = useState<{ documentId: string; stages: Record<string, PageWorkflowStage> }>()
+  const [loadFailed, setLoadFailed] = useState(false)
+
+  useEffect(() => {
+    if (!documentId) return
+    let cancelled = false
+    // O fluxo do livro custa ~2 s no servidor. Relido a cada gravação (refreshKey)
+    // e, para ver o trabalho de outras pessoas, a cada 60 s com a aba à vista
+    // (10 s enquanto alguma página segmenta).
+    const poller = pollWhileVisible(async () => {
+      let segmenting = false
+      try {
+        const stages = await apiDataService.getDocumentWorkflow(documentId)
+        if (!cancelled) {
+          setWorkflow({ documentId, stages })
+          setLoadFailed(false)
+        }
+        segmenting = Object.values(stages).includes('segmenting')
+      } catch {
+        if (!cancelled) setLoadFailed(true)
+      }
+      return segmenting ? 10000 : 60000
+    })
+    return () => {
+      cancelled = true
+      poller.stop()
+    }
+  }, [documentId, refreshKey])
+  return { workflow: workflow && workflow.documentId === documentId ? workflow.stages : emptyWorkflow, loadFailed }
+}
+
+export function PageThumbnails({ pages, activePageId, workflow, loadFailed }: {
   pages: Page[]
   activePageId: string
-  onCollapse: () => void
+  workflow: Record<string, PageWorkflowStage>
+  loadFailed: boolean
+
 }) {
   const navigate = useNavigate()
-  const activeIndex = pages.findIndex(page => page.id === activePageId)
-  const go = (index: number) => pages[index] && navigate(`/viewer/${pages[index].id}`)
-
+  const current = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    current.current?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [activePageId])
   return (
-    <aside className="page-thumbnails">
-      <div className="panel-header">
-        <div><strong>Páginas</strong><span>{pages.length} imagens</span></div>
-        <button className="icon-button always-visible bare" onClick={onCollapse} title="Recolher páginas" type="button"><PanelLeftClose size={17} /></button>
-      </div>
-      <div className="thumbnail-nav">
-        <button disabled={activeIndex <= 0} onClick={() => go(activeIndex - 1)} type="button"><ChevronLeft size={16} /> Anterior</button>
-        <span>{activeIndex + 1} / {pages.length}</span>
-        <button disabled={activeIndex >= pages.length - 1} onClick={() => go(activeIndex + 1)} type="button">Seguinte <ChevronRight size={16} /></button>
-      </div>
-      <div className="thumbnail-list">
+    <nav className="thumbnail-list" aria-label="Páginas do livro">
         {pages.map(page => (
-          <button className={`thumbnail-item ${page.id === activePageId ? 'is-active' : ''}`} key={page.id} onClick={() => navigate(`/viewer/${page.id}`)} type="button">
-            <div className="thumbnail-image"><img src={page.imageUrl} alt="" /><span>{String(page.pageNumber).padStart(2, '0')}</span></div>
-            <div className="thumbnail-info"><strong>{page.originalFilename}</strong><StatusBadge status={page.status} /></div>
+          <button ref={page.id === activePageId ? current : undefined} aria-current={page.id === activePageId ? "page" : undefined} title={page.originalFilename} className={`thumbnail-item ${page.id === activePageId ? 'is-active' : ''}`} key={page.id} onClick={() => navigate(`/viewer/${page.id}`)} type="button">
+            <div className="thumbnail-image">{page.imageUrl ? <img loading="lazy" src={page.imageUrl} alt="" /> : <span className="no-image">Sem imagem</span>}<span>{String(page.pageNumber).padStart(2, '0')}</span></div>
+            <div className="thumbnail-info"><span className={`status-badge status-${workflow[page.id] ? `workflow-${workflow[page.id]}` : 'processing'}`}>
+              {stageLabels[workflow[page.id]] ?? (loadFailed ? 'Etapa indisponível' : 'Consultando etapa…')}
+            </span></div>
           </button>
         ))}
-      </div>
-    </aside>
+    </nav>
   )
 }

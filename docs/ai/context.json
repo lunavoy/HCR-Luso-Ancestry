@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "project": "lusoancestry",
+  "entrypoint": "AGENT_CONTEXT.md",
+  "domains": {
+    "architecture": {
+      "backend": "app/backend/",
+      "frontend": "app/frontend/",
+      "segmentation": "src/segmentation/",
+      "database": "src/database/",
+      "migrations": "supabase/migrations/"
+    },
+    "document_semantics": {
+      "canonical": "../human/algorithms/segmentacao-semantica.md",
+      "area_term": "area",
+      "record_term": "record",
+      "record_types": [
+        "baptism",
+        "marriage",
+        "death"
+      ],
+      "required_subarea": "main_text",
+      "subareas": [
+        "number",
+        "title",
+        "signature",
+        "seal",
+        "notes"
+      ],
+      "association_field": "record_id"
+    },
+    "contribution": {
+      "canonical": "../human/product/etapas-e-niveis-de-contribuicao.md",
+      "stages": [
+        "segment",
+        "lapidar",
+        "contextualizar"
+      ],
+      "levels": [
+        "videira",
+        "cacho",
+        "vinho",
+        "administracao"
+      ]
+    },
+    "operations": {
+      "backend_start": "scripts/start-backend.cmd",
+      "frontend_start": "app/frontend",
+      "ai_worker": "scripts/ai_worker.py",
+      "windows_python": ".venv/Scripts/python.exe"
+    }
+  },
+  "canonical_documents": [
+    "../human/architecture/importacao-diretriz.md",
+    "../human/algorithms/segmentacao-semantica.md",
+    "../human/product/etapas-e-niveis-de-contribuicao.md",
+    "../human/backend/normalizacao-1fn.md",
+    "../human/backend/organizacao-territorial-org-01.md",
+    "../human/algorithms/plano-treino-imagens-remotas.md",
+    "../human/operations/vercel.md"
+  ],
+  "forbidden_language": [
+    "regiao"
+  ]
+}

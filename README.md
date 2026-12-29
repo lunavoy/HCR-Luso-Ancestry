@@ -1,6 +1,8 @@
-# HTR Genealogia
+﻿# HTR LusoAncestry
 
 Ferramenta para marcar palavras manuscritas numa imagem, reconhecê-las (HTR) e treinar o modelo com as suas confirmações.
+
+O fluxo de contribuição, as funções de Videira, Cacho e Vinho e os critérios para usar as correções no treino estão na especificação [Segmentar, Lapidar e Contextualizar](docs/human/product/etapas-e-niveis-de-contribuicao.md).
 
 ## Configuração do Supabase
 
@@ -8,25 +10,86 @@ Crie o arquivo `.env` na raiz a partir de `.env.example` e preencha as
 credenciais do projeto. O arquivo `.env` é ignorado pelo Git e a chave secreta
 é usada somente pelo backend FastAPI; nunca a coloque no frontend.
 
-Antes de iniciar o backend, aplique as migrations em
-`supabase/migrations/001_annotations_para_treino.sql` no projeto Supabase. O bucket
-de Storage definido em `SUPABASE_IMAGE_BUCKET` também precisa existir e ser
-acessível pela chave secreta.
+A migration inicial e quaisquer migrations necessárias são aplicadas
+automaticamente pelo agente que estiver editando ou configurando o projeto
+Supabase, e verificadas via API conforme `AGENTS.md`. Se o agente não tiver
+acesso ao banco, deve reportar o bloqueio; não pedir aplicação manual no SQL
+Editor. O bucket de Storage definido em `SUPABASE_IMAGE_BUCKET` também precisa
+existir e ser acessível pela chave secreta.
 
-No Windows, use o CLI via `npx` na raiz do projeto. A chave `SUPABASE_SECRET_KEY`
-do `.env` não substitui o login do CLI nem a senha do banco:
+A importação remota usa as estruturas das migrações 028 e 029.
+
+## Importação por URL
+
+O fluxo DIGITARQ está implementado, com pendências de conformidade documentadas.
+Consulte [IMP-01](docs/human/deliverables/IMP-01-importacao-imagem-url.md) para escopo,
+entradas suportadas, resultados dos testes e limitações. O navegador carrega
+as imagens da fonte; o backend importa metadados e referências.
+
+## Cadastro e login
+
+O workspace React usa cadastro por e-mail e senha via Supabase Auth. No painel
+do Supabase, habilite o provedor Email e o cadastro de usuários. Se a confirmação
+por e-mail estiver habilitada, adicione o endereço do frontend terminado em
+`/login` às URLs de redirecionamento permitidas. Para desenvolvimento, use o
+endereço com o qual você abre o Vite, por exemplo `http://localhost:5173/login`.
+
+No `.env` da raiz, configure `SUPABASE_URL` e
+`SUPABASE_PUBLISHABLE_KEY`. O backend também aceita a variável existente
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. A chave secreta continua no backend.
+Suba a API com `scripts\start-backend.cmd` e o frontend com `npm run dev`.
+
+### Deploy do build do Vite
+
+Na raiz do projeto, execute:
 
 ```powershell
-Set-Location F:\teste
-npx supabase login
-npx supabase link --project-ref pugsqccwbphancdwwdox
-npx supabase db push
+scripts\deploy-vite.cmd
 ```
 
-O `login` pede um access token do Supabase. O `link`/`db push` pode pedir a
-senha do banco; ela não é a mesma coisa que a secret key da API.
+O script instala as dependências do frontend quando o lockfile muda ou quando
+as ferramentas de build estão ausentes. Se precisar reinstalá-las, encerre o
+Vite de desenvolvimento com Ctrl+C. O deploy gera `app/frontend/dist` e
+inicia o FastAPI na porta 8000 pelo script do projeto.
+No servidor de produção, encaminhe o domínio HTTPS para essa porta. O FastAPI
+encaminha a raiz `/` para a landing em `/site/` e serve o workspace em
+`/workspace`, o login em `/login`, o cadastro em `/cadastro`
+e a API em `/api/`. Configure também a URL pública HTTPS seguida de `/login`
+nos redirecionamentos do Supabase Auth. O agente deve aplicar automaticamente
+`025_workspace_changes.sql` antes de liberar as edições e confirmar o resultado
+via API.
+
+### Contas e candidaturas
+
+O cadastro está disponível na tela de login. As contas começam no nível Videira.
+No painel **Administração**, é possível atribuir níveis e consultar o histórico
+de alterações. O papel de administrador é independente do nível.
+
+As candidaturas enviadas em `/site/#participar` ficam em
+`data/training-interest.sqlite3`. Em produção, aponte
+`LUSO_TRAINING_INTEREST_DB` para um arquivo em volume persistente.
+
+Para ativar uma conta de administrador a partir da raiz do projeto, substitua
+o UUID abaixo pelo ID da conta confirmada em Authentication → Users e execute
+no PowerShell. Depois, entre novamente para carregar o papel no frontend.
+
+```powershell
+@'
+from app.backend.app.core.supabase_client import get_supabase_client
+
+admin = get_supabase_client().auth.admin
+user_id = "UUID_DA_CONTA"
+user = admin.get_user_by_id(user_id).user
+if not user.email_confirmed_at or user.is_anonymous:
+    raise SystemExit("Use uma conta com e-mail confirmado.")
+admin.update_user_by_id(user_id, {
+    "app_metadata": {**user.app_metadata, "workspace_admin": True},
+})
+'@ | .\.venv\Scripts\python.exe -
+```
 
 ## Estrutura
+
 
 ```
 meu-htr/
@@ -82,7 +145,7 @@ GPU) com:
 ```
 
 O resultado será salvo em
-`data\pagexml\tinhela\pagina.xml`, contendo regiões, polígonos e baselines.
+`data\pagexml\tinhela\pagina.xml`, contendo áreas, polígonos e baselines.
 As imagens e os XML gerados permanecem fora do Git para que páginas reais e
 artefatos de processamento não sejam versionados acidentalmente.
 
@@ -97,7 +160,7 @@ Para validar as coordenadas independentemente do frontend:
 ```
 
 O overlay verifica dimensões, orientação EXIF, limites dos polígonos,
-baselines ausentes/fora da região e linhas suspeitas. Isso valida a entrada
+baselines ausentes/fora da área e linhas suspeitas. Isso valida a entrada
 visual, mas não testa a comunicação com a API ou o Supabase.
 
 ### Estado da integração
@@ -228,13 +291,22 @@ Exporte as anotações do eScriptorium em PageXML e coloque-as em
   --image-name pagina.jpg
 ```
 
-O conversor preserva regiões, linhas, baselines, palavras, polígonos e
+O conversor preserva áreas, linhas, baselines, palavras, polígonos e
 transcrições humanas. Assim, o PageXML do eScriptorium vira entrada para a
 interface própria e não fica preso ao fornecedor da anotação.
 
-O fluxo planejado é: página original → pré-processamento → regiões/registros
-→ linhas/baselines → HTR de linhas → alinhamento e palavras → revisão humana
-→ PageXML/JSON com polígonos, transcrições e metadados. O reconhecimento de
+A estrutura segue as [diretrizes de segmentação documental](docs/human/algorithms/segmentacao-semantica.md).
+Áreas são áreas físicas; unidades documentais podem reunir várias áreas e
+atravessar páginas. Cada batismo, casamento ou óbito exige texto principal
+(`main_text`). Número do registro, título, assinatura, selo e anotações são
+componentes adicionais com áreas, linhas e palavras próprias, associados
+explicitamente à unidade sem unir seus polígonos. Elementos de página/livro
+permanecem no respectivo contexto; proximidade não confirma pertencimento.
+
+O fluxo distingue detecção física → classificação semântica → associação
+explícita às unidades → validação da composição documental. HTR, alinhamento
+em palavras e revisão preservam a geometria e a ordem de leitura de cada
+área na exportação PageXML/JSON. O reconhecimento de
 linha não será tratado como prova de que cada polígono de palavra está correto:
 essa etapa permanecerá editável e poderá ser corrigida manualmente.
 
@@ -283,7 +355,7 @@ existentes em `/api` continuam compatíveis e são encaminhadas ao serviço
 Python durante a migração. Os serviços de IA possuem contratos explícitos:
 
 - `POST /recognize` — candidatos de transcrição;
-- `POST /detect-layout` — linhas e regiões detectadas;
+- `POST /detect-layout` — linhas e áreas detectadas;
 - `GET /api/images` e `GET /api/image/...` — imagens;
 - `/api/records/*` — registros, salvamento, layout e resegmentação.
 
@@ -299,7 +371,8 @@ npm run build
 O proxy do Vite encaminha `/api`, `/recognize` e `/detect-layout` para a API
 Node em `http://127.0.0.1:5100`; a API Node encaminha as operações ao serviço
 FastAPI em `http://127.0.0.1:8000`.
-Os padrões visuais estão documentados em `docs/layout-mapping.md`.
+Os padrões visuais estão documentados em
+[design-system/auditoria.md](design-system/auditoria.md).
 
 ### Reconhecimento em português
 

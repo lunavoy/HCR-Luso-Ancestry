@@ -20,8 +20,9 @@ def main():
         c = rec.predict(img)
         refs.append(r["text"]); hyps.append(c[0]["text"] if c else "")
     cer = jiwer.cer(refs, hyps)
+    wer = jiwer.wer(refs, hyps)
     wacc = sum(a == b for a, b in zip(refs, hyps)) / len(refs)
-    print(f"Modelo: {rec.source}\nAmostras: {len(rows)}\nCER: {cer:.3%}\nPalavras exatas: {wacc:.1%}")
+    print(f"Modelo: {rec.source}\nAmostras: {len(rows)}\nCER: {cer:.3%}\nWER: {wer:.3%}\nPalavras exatas: {wacc:.1%}")
 
 
 if __name__ == "__main__":

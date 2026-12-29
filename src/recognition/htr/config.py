@@ -12,6 +12,7 @@ CROPS_DIR = DATASET_DIR / "processed"            # recortes confirmados (PNG)
 LABELS_CSV = ANNOTATIONS_DIR / "labels.csv"      # recorte -> transcricao
 LEXICON_JSON = ANNOTATIONS_DIR / "lexicon.json"  # palavra -> quantas vezes confirmada
 DATASETS_DIR = DATASET_DIR / "splits"            # train.csv / val.csv gerados
+KRAKEN_LINES_DIR = DATASET_DIR / "kraken_lines"  # PNG + .gt.txt p/ ketos train
 # Backwards-compatible name used by the persistence modules.
 CONFIRMED_DIR = ANNOTATIONS_DIR
 

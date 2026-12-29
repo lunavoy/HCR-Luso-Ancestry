@@ -1,0 +1,67 @@
+/* Coleções (tipo + local) e livros (período). Usa tokens e componentes do design system. */
+.collection-filters { align-items: center; }
+.chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.location-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--luso-color-text-secondary); }
+.collection-filters .search-field { flex: 1 1 220px; }
+.collection-group { margin-top: 22px; }
+.collection-group > h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 1.125rem; }
+.collection-table .row-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; color: var(--luso-color-text-secondary); }
+.collection-table .collection-cell small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.naming-preview { display: grid; gap: 4px; padding: 12px 14px; border: 1px dashed var(--luso-color-border-control); border-radius: var(--luso-radius-card); background: var(--luso-color-surface-subtle); }
+.naming-preview strong { font-size: 1rem; color: var(--luso-color-text); }
+.naming-preview small { color: var(--luso-color-text-secondary); }
+.collection-subtitle { margin: 2px 0 8px; color: var(--luso-color-text-secondary); font-size: 1rem; }
+.collection-admin { display: grid; gap: 14px; }
+.collection-admin .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.collection-admin .switch-row p { margin: 2px 0 0; color: var(--luso-color-text-secondary); font-size: .8125rem; }
+.danger-zone { display: grid; gap: 8px; padding: 14px; border: 1px solid color-mix(in srgb, var(--luso-color-danger, #b3261e) 40%, transparent); border-radius: var(--luso-radius-card); }
+.danger-zone p { margin: 0; color: var(--luso-color-text-secondary); font-size: .8125rem; }
+.import-guide { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0; }
+.import-guide p { margin: 4px 0 0; }
+.import-naming { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 16px 0; }
+@media (max-width: 760px) {
+  .location-filters { width: 100%; }
+  .location-filters .select-field { flex: 1 1 140px; }
+}
+
+/* Diferenciação por tipo de registo: batismos (azulejo), casamentos (ouro), óbitos (neutro). */
+.record-type-batismo { --type-color: var(--luso-color-azulejo); }
+.record-type-casamento { --type-color: var(--luso-color-gold); }
+.record-type-obito { --type-color: var(--luso-color-text-secondary); }
+.type-mark { color: var(--type-color, var(--luso-color-text-secondary)); background: color-mix(in srgb, var(--type-color, var(--luso-color-text-secondary)) 14%, var(--luso-color-surface)); }
+.collection-group > h2 .type-mark { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
+.chip.record-type-batismo svg, .chip.record-type-casamento svg, .chip.record-type-obito svg { color: var(--type-color); }
+.chip[aria-pressed=true]:is(.record-type-batismo, .record-type-casamento, .record-type-obito) { border-color: var(--type-color); background: color-mix(in srgb, var(--type-color) 16%, var(--luso-color-surface)); }
+.chip-count { min-width: 18px; padding: 0 6px; border-radius: 999px; background: var(--luso-color-surface-subtle); color: var(--luso-color-text-secondary); font-size: .75rem; text-align: center; }
+.document-icon.type-mark, .row-icon.type-mark, .detail-symbol.type-mark { border-color: color-mix(in srgb, var(--type-color) 35%, transparent); }
+
+/* Página do livro: o mínimo à vista; detalhes atrás do ícone (i). */
+.book-heading { display: flex; align-items: center; gap: 14px; margin: 12px 0 16px; }
+.book-heading h1 { margin: 0; }
+.book-heading p { margin: 4px 0 0; color: var(--luso-color-text-secondary); }
+.book-heading-icon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; }
+.book-heading-actions { display: flex; gap: 6px; margin-left: auto; }
+.book-details { display: grid; gap: 12px; margin-bottom: 16px; padding: 16px; border: 1px solid var(--luso-color-border); }
+.book-details-header { display: flex; align-items: center; justify-content: space-between; }
+.book-details dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 16px; margin: 0; }
+.book-details dt { color: var(--luso-color-text-secondary); font-size: .75rem; }
+.book-details dd { margin: 2px 0 0; font-size: .875rem; overflow-wrap: anywhere; }
+.book-notes { margin: 0; color: var(--luso-color-text-secondary); font-size: .8125rem; white-space: pre-line; }
+.book-admin { display: grid; gap: 8px; justify-items: start; padding-top: 12px; border-top: 1px dashed var(--luso-color-border-control); }
+.book-admin details { width: 100%; }
+.book-admin summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: .875rem; }
+.book-toolbar { display: flex; align-items: center; gap: 8px; margin: 16px 0 12px; }
+.book-toolbar .filter-count { margin-right: auto; }
+.book-search { max-width: 260px; }
+.book-tip { position: fixed; top: 76px; right: 20px; z-index: 30; display: flex; align-items: flex-start; gap: 12px; max-width: 340px;
+  background: var(--luso-color-surface-raised); color: var(--luso-color-text); border-color: var(--type-color, var(--luso-color-border)); box-shadow: var(--luso-shadow-300); }
+.book-tip p { margin: 4px 0 0; }
+.book-tip-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; }
+@media (max-width: 640px) { .book-tip { left: 16px; right: 16px; top: auto; bottom: 16px; max-width: none; } }
+.book-card .scribe-field summary { cursor: pointer; color: var(--luso-color-text-secondary); font-size: .8125rem; }
+.book-card .scribe-field[open] { display: grid; gap: 6px; }
+
+/* Filtro por tipo OU por localidade (forma do nível no lugar do texto) */
+.collection-filters .filter-mode button { min-height: 36px; padding: 6px 12px; }
+.collection-filters .level-select { padding-left: 10px; }
+.collection-filters .level-select select { min-width: 96px; max-width: 160px; }

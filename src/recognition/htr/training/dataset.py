@@ -1,11 +1,18 @@
 import csv
 
+import numpy as np
 import torch
 from PIL import Image
 from torch.utils.data import Dataset
 from torchvision import transforms as T
 
 from .. import config
+
+
+def _gaussian_noise(img, sigma: float = 4.0):
+    arr = np.asarray(img.convert("L")).astype(np.float32)
+    arr = np.clip(arr + np.random.normal(0, sigma, arr.shape), 0, 255)
+    return Image.fromarray(arr.astype(np.uint8)).convert("RGB")
 
 
 class WordDataset(Dataset):
@@ -16,6 +23,7 @@ class WordDataset(Dataset):
         self.aug = T.Compose([
             T.RandomAffine(degrees=3, translate=(0.02, 0.05), scale=(0.9, 1.05), shear=(-8, 8), fill=255),
             T.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.2),
+            T.RandomApply([T.Lambda(lambda im: _gaussian_noise(im, 4.0))], p=0.5),
         ])
 
     def __len__(self):

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { apiDataService } from '../services/dataService'
-import type { Annotation, Collection, Document, Page, Point } from '../types/domain'
+import { revokeAllResolvedImageUrls } from '../services/imageCache'
+import type { Annotation, Collection, Document, Page } from '../types/domain'
 
 interface AnnotationHistory {
   past: Annotation[][]
@@ -16,8 +17,7 @@ interface AppState {
   annotationsByPage: Record<string, Annotation[]>
   histories: Record<string, AnnotationHistory>
   selectedAnnotationId?: string
-  activeTool: 'select' | 'pan' | 'polygon' | 'vertices' | 'zoom'
-  annotationType: Annotation['type']
+  activeTool: 'select' | 'pan' | 'polygon' | 'vertices' | 'line' | 'word' | 'area' | 'word-box'
   workspaceStatus: 'idle' | 'loading' | 'ready' | 'error'
   workspaceError?: string
   loadedAnnotationPages: Record<string, boolean>
@@ -27,18 +27,49 @@ interface AppState {
   toggleSidebar: () => void
   setSelectedAnnotation: (id?: string) => void
   setActiveTool: (tool: AppState['activeTool']) => void
-  setAnnotationType: (type: Annotation['type']) => void
   addCollection: (collection: Collection) => void
+  updateCollection: (collection: Collection) => void
+  removeCollection: (collectionId: string) => void
   addDocument: (document: Document) => void
   addPages: (pages: Page[]) => void
   addAnnotation: (pageId: string, annotation: Annotation) => void
+  mutateAnnotations: (pageId: string, mutator: (annotations: Annotation[]) => Annotation[]) => void
   updateAnnotation: (pageId: string, annotationId: string, updates: Partial<Annotation>) => void
-  updateVertex: (pageId: string, annotationId: string, vertexIndex: number, point: Point) => void
   deleteAnnotation: (pageId: string, annotationId: string) => void
+  /** mode 'contour' (padrão): só o contorno some, linhas e palavras ficam soltas; 'all': leva tudo o que está dentro. */
+  deleteAnnotations: (pageId: string, annotationIds: string[], mode?: DeleteMode) => void
   undo: (pageId: string) => void
   redo: (pageId: string) => void
   loadWorkspace: () => Promise<void>
+  clearWorkspace: () => void
   setAnnotations: (pageId: string, annotations: Annotation[]) => void
+}
+
+export type DeleteMode = 'contour' | 'all'
+
+// Linha excluída leva as suas palavras (não têm sentido sozinhas).
+// Área/registro:
+// - 'contour' (padrão): só o contorno some; linhas e palavras ficam soltas
+//   (parentId limpo), o backend as guarda na área técnica de reserva e o
+//   próximo contorno desenhado por cima as adota (adoptLooseLines).
+// - 'all': exclui o contorno e tudo o que está dentro (sub-áreas, linhas, palavras).
+export const removeAnnotations = (annotations: Annotation[], ids: Iterable<string>, mode: DeleteMode = 'contour'): Annotation[] => {
+  const doomed = new Set(ids)
+  const byId = new Map(annotations.map(annotation => [annotation.id, annotation]))
+  let grew = true
+  while (grew) {
+    grew = false
+    for (const annotation of annotations) {
+      if (doomed.has(annotation.id) || !annotation.parentId || !doomed.has(annotation.parentId)) continue
+      const parent = byId.get(annotation.parentId)
+      if (parent?.type === 'line' || mode === 'all') { doomed.add(annotation.id); grew = true }
+    }
+  }
+  return annotations
+    .filter(annotation => !doomed.has(annotation.id))
+    .map(annotation => annotation.parentId && doomed.has(annotation.parentId)
+      ? { ...annotation, parentId: undefined }
+      : annotation)
 }
 
 const pushHistory = (
@@ -73,14 +104,16 @@ const withCounts = (collections: Collection[], documents: Document[], pages: Pag
 }
 
 const initialTheme = (): 'light' | 'dark' => {
-  const stored = localStorage.getItem('htr-theme')
+  const stored = localStorage.getItem('luso-theme') || localStorage.getItem('htr-theme')
   if (stored === 'light' || stored === 'dark') return stored
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
+let workspaceGeneration = 0
+
 export const useAppStore = create<AppState>((set, get) => ({
   theme: initialTheme(),
-  sidebarCollapsed: false,
+  sidebarCollapsed: typeof window !== 'undefined' && window.matchMedia('(max-width: 1100px)').matches,
   collections: [],
   documents: [],
   pages: [],
@@ -88,20 +121,27 @@ export const useAppStore = create<AppState>((set, get) => ({
   histories: {},
   selectedAnnotationId: undefined,
   activeTool: 'select',
-  annotationType: 'line',
   workspaceStatus: 'idle',
   workspaceError: undefined,
   loadedAnnotationPages: {},
   setTheme: theme => {
+    localStorage.setItem('luso-theme', theme)
     localStorage.setItem('htr-theme', theme)
+    document.documentElement.dataset.theme = theme
     set({ theme })
   },
   toggleTheme: () => get().setTheme(get().theme === 'dark' ? 'light' : 'dark'),
   toggleSidebar: () => set(state => ({ sidebarCollapsed: !state.sidebarCollapsed })),
   setSelectedAnnotation: selectedAnnotationId => set({ selectedAnnotationId }),
   setActiveTool: activeTool => set({ activeTool }),
-  setAnnotationType: annotationType => set({ annotationType }),
-  addCollection: collection => set(state => ({ collections: [...state.collections, collection] })),
+  addCollection: collection => set(state => withCounts([...state.collections, collection], state.documents, state.pages)),
+  updateCollection: collection => set(state => withCounts(
+    state.collections.map(item => item.id === collection.id ? collection : item), state.documents, state.pages)),
+  removeCollection: collectionId => set(state => {
+    const books = new Set(state.documents.filter(document => document.collectionId === collectionId).map(document => document.id))
+    return withCounts(state.collections.filter(item => item.id !== collectionId),
+      state.documents.filter(document => !books.has(document.id)), state.pages.filter(page => !books.has(page.documentId)))
+  }),
   addDocument: document => set(state => withCounts(state.collections, [...state.documents, document], state.pages)),
   addPages: pages => set(state => {
     const replaced = new Set(pages.map(page => page.id))
@@ -109,6 +149,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   }),
   addAnnotation: (pageId, annotation) => set(state =>
     pushHistory(state, pageId, [...(state.annotationsByPage[pageId] ?? []), annotation]),
+  ),
+  mutateAnnotations: (pageId, mutator) => set(state =>
+    pushHistory(state, pageId, mutator(state.annotationsByPage[pageId] ?? [])),
   ),
   updateAnnotation: (pageId, annotationId, updates) => set(state =>
     pushHistory(
@@ -119,27 +162,12 @@ export const useAppStore = create<AppState>((set, get) => ({
       ),
     ),
   ),
-  updateVertex: (pageId, annotationId, vertexIndex, point) => {
-    const annotation = get().annotationsByPage[pageId]?.find(item => item.id === annotationId)
-    if (!annotation) return
-    const polygon = annotation.polygon.map((vertex, index) => index === vertexIndex ? point : vertex)
-    get().updateAnnotation(pageId, annotationId, { polygon })
-  },
-  deleteAnnotation: (pageId, annotationId) => set(state => {
+  deleteAnnotation: (pageId, annotationId) => get().deleteAnnotations(pageId, [annotationId]),
+  deleteAnnotations: (pageId, annotationIds, mode = 'contour') => set(state => {
     const annotations = state.annotationsByPage[pageId] ?? []
-    const descendants = new Set([annotationId])
-    let changed = true
-    while (changed) {
-      changed = false
-      annotations.forEach(annotation => {
-        if (annotation.parentId && descendants.has(annotation.parentId) && !descendants.has(annotation.id)) {
-          descendants.add(annotation.id)
-          changed = true
-        }
-      })
-    }
+    const next = removeAnnotations(annotations, annotationIds, mode)
     return {
-      ...pushHistory(state, pageId, annotations.filter(annotation => !descendants.has(annotation.id))),
+      ...pushHistory(state, pageId, next),
       selectedAnnotationId: undefined,
     }
   }),
@@ -172,20 +200,38 @@ export const useAppStore = create<AppState>((set, get) => ({
   setAnnotations: (pageId, annotations) => set(state => ({
     annotationsByPage: { ...state.annotationsByPage, [pageId]: annotations },
   })),
+  clearWorkspace: () => {
+    workspaceGeneration++
+    revokeAllResolvedImageUrls()
+    set({
+      collections: [], documents: [], pages: [], annotationsByPage: {},
+      histories: {}, loadedAnnotationPages: {}, selectedAnnotationId: undefined,
+      activeTool: 'select', workspaceStatus: 'idle', workspaceError: undefined,
+    })
+  },
   loadWorkspace: async () => {
     if (get().workspaceStatus === 'loading') return
+    const generation = workspaceGeneration
     set({ workspaceStatus: 'loading', workspaceError: undefined })
     try {
       const workspace = await apiDataService.getWorkspace()
+      if (generation !== workspaceGeneration) return
       set({ ...withCounts(workspace.collections, workspace.documents, workspace.pages), workspaceStatus: 'ready' })
     } catch (error) {
+      if (generation !== workspaceGeneration) return
       console.error('Não foi possível carregar o workspace:', error)
       set({ workspaceStatus: 'error', workspaceError: error instanceof Error ? error.message : String(error) })
     }
   },
   loadAnnotations: async (pageId, options) => {
     if (!options?.force && get().loadedAnnotationPages[pageId]) return
+    const generation = workspaceGeneration
+    const before = get().annotationsByPage[pageId]
     const annotations = await apiDataService.listAnnotations(pageId)
+    if (generation !== workspaceGeneration) return
+    // A response started before a save/edit must not resurrect deleted IDs.
+    // This also discards duplicate initial loads that resolve out of order.
+    if (get().annotationsByPage[pageId] !== before) return
     set(state => ({
       annotationsByPage: { ...state.annotationsByPage, [pageId]: annotations },
       loadedAnnotationPages: { ...state.loadedAnnotationPages, [pageId]: true },

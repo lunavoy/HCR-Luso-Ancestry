@@ -1,0 +1,1740 @@
+{
+  "writeEndpoints": [
+    {
+      "file": "app/backend/app/api/admin.py",
+      "function": "update_level",
+      "method": "PATCH",
+      "path": "/users/{user_id}/level",
+      "line": 51,
+      "calls": [
+        "HTTPException",
+        "admin.get_user_by_id",
+        "admin.update_user_by_id",
+        "change_counts",
+        "change_counts([str(user_id)]).get",
+        "get_supabase_client",
+        "router.patch",
+        "serialize_user",
+        "str"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/contributions.py",
+      "function": "record_visit",
+      "method": "PUT",
+      "path": "/visits",
+      "line": 119,
+      "calls": [
+        "Depends",
+        "HTTPException",
+        "_missing_history",
+        "client.table",
+        "client.table('contribution_visits').upsert",
+        "client.table('contribution_visits').upsert(row, on_conflict='user_id,page_id').execute",
+        "client.table('images').select",
+        "client.table('images').select('id,document_id').eq",
+        "client.table('images').select('id,document_id').eq('id', str(payload.pageId)).limit",
+        "client.table('images').select('id,document_id').eq('id', str(payload.pageId)).limit(1).execute",
+        "client.table('records').select",
+        "client.table('records').select('id').eq",
+        "client.table('records').select('id').eq('id', str(payload.recordId)).eq",
+        "client.table('records').select('id').eq('id', str(payload.recordId)).eq('document_id', str(payload.documentId)).limit",
+        "client.table('records').select('id').eq('id', str(payload.recordId)).eq('document_id', str(payload.documentId)).limit(1).execute",
+        "datetime.now",
+        "get_supabase_client",
+        "min",
+        "min(payload.openedAt, datetime.now(timezone.utc)).isoformat",
+        "payload.model_dump",
+        "router.put",
+        "str"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/imports.py",
+      "function": "resolve_import",
+      "method": "POST",
+      "path": "/resolve",
+      "line": 232,
+      "calls": [
+        "Depends",
+        "HTTPException",
+        "_archeevo_reference_parts",
+        "_record_type",
+        "_resolve_document",
+        "_suggested_place",
+        "import_quota",
+        "is_workspace_admin",
+        "isinstance",
+        "missing.append",
+        "parse_reference_code",
+        "router.post",
+        "str"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/imports.py",
+      "function": "confirm_import",
+      "method": "POST",
+      "path": "/confirm",
+      "line": 300,
+      "calls": [
+        "', '.join",
+        "(payload.record_type or _record_type(doc, parts) or '').strip",
+        "Depends",
+        "HTTPException",
+        "_archeevo_reference_parts",
+        "_client",
+        "_client().rpc",
+        "_client().rpc('confirm_archival_import', {'p_document': body, 'p_provenance': provenance, 'p_pages': rows, 'p_provider': payload.provider, 'p_importer': str(user.id), 'p_is_admin': is_workspace_admin(user)}).execute",
+        "_client().rpc('confirm_digitarq_import', {'p_document': body, 'p_provenance': provenance, 'p_pages': rows, 'p_importer': str(user.id), 'p_is_admin': is_workspace_admin(user)}).execute",
+        "_doc_from_provider",
+        "_document_payload",
+        "_place_location",
+        "_place_row",
+        "_provenance",
+        "_record_type",
+        "any",
+        "doc.title.strip",
+        "int",
+        "is_workspace_admin",
+        "isinstance",
+        "len",
+        "location[key].strip",
+        "missing.append",
+        "parse_reference_code",
+        "payload.model_copy",
+        "payload.title.strip",
+        "place.get",
+        "router.post",
+        "set",
+        "sorted",
+        "str",
+        "with_image_urls"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/lexicon.py",
+      "function": "rebuild_lexicon",
+      "method": "POST",
+      "path": "/rebuild",
+      "line": 23,
+      "calls": [
+        "(place.get('name') or '').strip",
+        "(scribe.get('name') or '').strip",
+        "(word.get('text') or '').strip",
+        "_select_all",
+        "added.append",
+        "by_key.get",
+        "by_key.setdefault",
+        "by_key.setdefault((row['term'].lower(), row['kind']), []).append",
+        "client.table",
+        "client.table('lexicon_terms').delete",
+        "client.table('lexicon_terms').delete().in_",
+        "client.table('lexicon_terms').delete().in_('id', removed[start:start + 200]).execute",
+        "client.table('lexicon_terms').insert",
+        "client.table('lexicon_terms').insert(added[start:start + 500]).execute",
+        "client.table('lexicon_terms').update",
+        "client.table('lexicon_terms').update(changes).eq",
+        "client.table('lexicon_terms').update(changes).eq('id', old['id']).execute",
+        "get_supabase_client",
+        "kept.add",
+        "len",
+        "matches.pop",
+        "old.get",
+        "place.get",
+        "range",
+        "router.post",
+        "row.items",
+        "row['term'].lower",
+        "rows.append",
+        "scribe.get",
+        "seen.add",
+        "set",
+        "sources.append",
+        "term.lower",
+        "word.get"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "save_physical_metadata",
+      "method": "PUT",
+      "path": "/{page_id}/physical-metadata",
+      "line": 821,
+      "calls": [
+        "Depends",
+        "HTTPException",
+        "_client",
+        "_client().table",
+        "_client().table('images').update",
+        "_client().table('images').update({'physical_metadata': after, 'layout': payload.layout}).eq",
+        "_client().table('images').update({'physical_metadata': after, 'layout': payload.layout}).eq('id', page_id).execute",
+        "_client().table('workspace_changes').insert",
+        "_client().table('workspace_changes').insert({'user_id': str(user.id), 'page_id': page_id, 'changes': [{'id': page_id, 'layer': 'physical', 'before': before, 'after': after}]}).execute",
+        "_client().table('workspace_changes').select",
+        "_client().table('workspace_changes').select('id').limit",
+        "_client().table('workspace_changes').select('id').limit(0).execute",
+        "_image",
+        "_page_from_image",
+        "_saving_annotations.add",
+        "_saving_annotations.discard",
+        "page.get",
+        "payload.model_dump",
+        "router.put",
+        "str"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "import_page",
+      "method": "POST",
+      "path": "/import",
+      "line": 850,
+      "calls": [
+        "File",
+        "Form",
+        "HTTPException",
+        "Image.open",
+        "Path",
+        "Path(file.filename or 'page.jpg').suffix.lower",
+        "_client",
+        "_ensure_capture",
+        "_image_url",
+        "_queue_segment",
+        "_with_capture",
+        "client.storage.from_",
+        "client.storage.from_(bucket).upload",
+        "client.table",
+        "client.table('images').select",
+        "client.table('images').select('digital_order').eq",
+        "client.table('images').select('digital_order').eq('document_id', document_id).eq",
+        "client.table('images').select('digital_order').eq('document_id', document_id).eq('original_filename', file.filename or '').limit",
+        "client.table('images').select('digital_order').eq('document_id', document_id).eq('original_filename', file.filename or '').limit(1).execute",
+        "client.table('images').select('document_id,digital_order,original_filename').eq",
+        "client.table('images').select('document_id,digital_order,original_filename').eq('sha256', digest).limit",
+        "client.table('images').select('document_id,digital_order,original_filename').eq('sha256', digest).limit(1).execute",
+        "client.table('images').upsert",
+        "client.table('images').upsert({'document_id': document_id, 'digital_order': page_number, 'original_filename': file.filename or storage_path, 'storage_bucket': bucket, 'storage_path': storage_path, 'width_px': width, 'height_px': height, 'sha256': digest, 'status': 'imported'}, on_conflict='document_id,digital_order').execute",
+        "file.read",
+        "handle.write",
+        "hashlib.sha256",
+        "hashlib.sha256(content).hexdigest",
+        "local_path.unlink",
+        "os.getenv",
+        "require_document_metadata",
+        "router.post",
+        "tempfile.NamedTemporaryFile"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "import_local",
+      "method": "POST",
+      "path": "/import-local",
+      "line": 919,
+      "calls": [
+        "Depends",
+        "HTTPException",
+        "_client",
+        "_ensure_capture",
+        "_with_capture",
+        "by_hash.get",
+        "client.table",
+        "client.table('images').insert",
+        "client.table('images').insert(fresh).execute",
+        "client.table('images').select",
+        "client.table('images').select('*').eq",
+        "client.table('images').select('*').eq('document_id', payload.document_id).in_",
+        "client.table('images').select('*').eq('document_id', payload.document_id).in_('sha256', digests).execute",
+        "client.table('images').select('*').eq('document_id', payload.document_id).order",
+        "client.table('images').select('*').eq('document_id', payload.document_id).order('id').range",
+        "client.table('images').select('*').eq('document_id', payload.document_id).order('id').range(offset, offset + 999).execute",
+        "client.table('images').select('id').eq",
+        "client.table('images').select('id').eq('sha256', page.sha256).limit",
+        "client.table('images').select('id').eq('sha256', page.sha256).limit(1).execute",
+        "existing.extend",
+        "fresh.append",
+        "len",
+        "os.getenv",
+        "require_document_metadata",
+        "router.post",
+        "row.get",
+        "same.get",
+        "set",
+        "with_image_urls"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "update_page_workflow_status",
+      "method": "PATCH",
+      "path": "/{page_id}/workflow-status",
+      "line": 1139,
+      "calls": [
+        "Depends",
+        "HTTPException",
+        "_client",
+        "client.table",
+        "client.table('images').select",
+        "client.table('images').select('id,workflow_status,workflow_updated_by,workflow_updated_at').eq",
+        "client.table('images').select('id,workflow_status,workflow_updated_by,workflow_updated_at').eq('id', page_id).limit",
+        "client.table('images').select('id,workflow_status,workflow_updated_by,workflow_updated_at').eq('id', page_id).limit(1).execute",
+        "client.table('images').update",
+        "client.table('images').update({'workflow_status': payload.status, 'workflow_updated_by': str(user.id)}).eq",
+        "client.table('images').update({'workflow_status': payload.status, 'workflow_updated_by': str(user.id)}).eq('id', page_id).execute",
+        "router.patch",
+        "row.get",
+        "str"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "segment_document",
+      "method": "POST",
+      "path": "/documents/{document_id}/segment",
+      "line": 1210,
+      "calls": [
+        "_client",
+        "_client().table",
+        "_client().table('images').select",
+        "_client().table('images').select('id,status,pagexml_storage_path,storage_bucket,storage_path,source_url').eq",
+        "_client().table('images').select('id,status,pagexml_storage_path,storage_bucket,storage_path,source_url').eq('document_id', document_id).order",
+        "_client().table('images').select('id,status,pagexml_storage_path,storage_bucket,storage_path,source_url').eq('document_id', document_id).order('digital_order').range",
+        "_client().table('images').select('id,status,pagexml_storage_path,storage_bucket,storage_path,source_url').eq('document_id', document_id).order('digital_order').range(offset, offset + 499).execute",
+        "_queue_segment",
+        "_server_acquirable",
+        "len",
+        "router.post",
+        "row.get"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "segment_page",
+      "method": "POST",
+      "path": "/{page_id}/segment",
+      "line": 1231,
+      "calls": [
+        "HTTPException",
+        "_process_segment",
+        "_reserve_segment",
+        "router.post"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "segment_page_upload",
+      "method": "POST",
+      "path": "/{page_id}/segment-upload",
+      "line": 1238,
+      "calls": [
+        "File",
+        "HTTPException",
+        "_byte_location",
+        "_reserve_segment",
+        "_segmenting.discard",
+        "b''.join",
+        "chunks.append",
+        "file.read",
+        "len",
+        "page.get",
+        "router.post",
+        "run_in_threadpool"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "save_annotations",
+      "method": "PUT",
+      "path": "/{page_id}/annotations",
+      "line": 1900,
+      "calls": [
+        "Depends",
+        "HTTPException",
+        "Header",
+        "_save_annotations",
+        "_saving_annotations.add",
+        "_saving_annotations.discard",
+        "annotation_version",
+        "isinstance",
+        "router.put"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "patch_region_fragment",
+      "method": "PATCH",
+      "path": "/regions/{region_id}/fragment",
+      "line": 2646,
+      "calls": [
+        "_client",
+        "client.table",
+        "client.table('regions').update",
+        "client.table('regions').update(update).eq",
+        "client.table('regions').update(update).eq('id', region_id).execute",
+        "router.patch"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "rescore_page",
+      "method": "POST",
+      "path": "/{page_id}/rescore",
+      "line": 2672,
+      "calls": [
+        "_client",
+        "_page_line_ids",
+        "_select_in",
+        "auto_updates.append",
+        "build_lexicon",
+        "client.table",
+        "client.table('lexicon_terms').select",
+        "client.table('lexicon_terms').select('term,display_form,kind').execute",
+        "client.table('line_transcriptions').update",
+        "client.table('line_transcriptions').update({'text': text, 'source': 'lexicon', 'is_verified': False}).eq",
+        "client.table('line_transcriptions').update({'text': text, 'source': 'lexicon', 'is_verified': False}).eq('id', current[line_id]['id']).execute",
+        "client.table('transcription_suggestions').delete",
+        "client.table('transcription_suggestions').delete().in_",
+        "client.table('transcription_suggestions').delete().in_('line_id', target_ids).in_",
+        "client.table('transcription_suggestions').delete().in_('line_id', target_ids).in_('status', ['pending', 'auto_applied']).execute",
+        "client.table('transcription_suggestions').insert",
+        "client.table('transcription_suggestions').insert(suggestion_rows[start:start + 100]).execute",
+        "current.values",
+        "len",
+        "range",
+        "rescore_text",
+        "router.post",
+        "row.get",
+        "suggestion_rows.append"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "accept_suggestion",
+      "method": "POST",
+      "path": "/suggestions/{suggestion_id}/accept",
+      "line": 2756,
+      "calls": [
+        "(suggestion.get('suggested_text') or '').strip",
+        "HTTPException",
+        "_client",
+        "_suggestion_or_404",
+        "client.table",
+        "client.table('line_transcriptions').insert",
+        "client.table('line_transcriptions').insert({'id': str(uuid.uuid4()), 'line_id': suggestion['line_id'], 'text': text, 'source': 'human', 'is_current': True, 'is_verified': False}).execute",
+        "client.table('line_transcriptions').select",
+        "client.table('line_transcriptions').select('*').eq",
+        "client.table('line_transcriptions').select('*').eq('line_id', suggestion['line_id']).eq",
+        "client.table('line_transcriptions').select('*').eq('line_id', suggestion['line_id']).eq('is_current', True).execute",
+        "client.table('line_transcriptions').update",
+        "client.table('line_transcriptions').update({'text': text, 'source': 'human', 'is_verified': False}).eq",
+        "client.table('line_transcriptions').update({'text': text, 'source': 'human', 'is_verified': False}).eq('id', current[0]['id']).execute",
+        "client.table('transcription_suggestions').update",
+        "client.table('transcription_suggestions').update({'status': 'accepted'}).eq",
+        "client.table('transcription_suggestions').update({'status': 'accepted'}).eq('id', suggestion_id).execute",
+        "router.post",
+        "str",
+        "suggestion.get",
+        "uuid.uuid4"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "reject_suggestion",
+      "method": "POST",
+      "path": "/suggestions/{suggestion_id}/reject",
+      "line": 2783,
+      "calls": [
+        "_client",
+        "_suggestion_or_404",
+        "client.table",
+        "client.table('transcription_suggestions').update",
+        "client.table('transcription_suggestions').update({'status': 'rejected'}).eq",
+        "client.table('transcription_suggestions').update({'status': 'rejected'}).eq('id', suggestion_id).execute",
+        "router.post"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/paleography.py",
+      "function": "create_annotation",
+      "method": "POST",
+      "path": "/annotations",
+      "line": 37,
+      "calls": [
+        "AnnotationService",
+        "AnnotationService().create",
+        "Depends",
+        "router.post"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/paleography.py",
+      "function": "update_annotation",
+      "method": "PATCH",
+      "path": "/annotations/{glyph_id}",
+      "line": 47,
+      "calls": [
+        "AnnotationService",
+        "AnnotationService().update",
+        "Depends",
+        "router.patch"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/paleography.py",
+      "function": "delete_annotation",
+      "method": "DELETE",
+      "path": "/annotations/{glyph_id}",
+      "line": 52,
+      "calls": [
+        "AnnotationService",
+        "Depends",
+        "Query",
+        "router.delete",
+        "service.repo.save",
+        "service.writable",
+        "str"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/paleography.py",
+      "function": "process_glyph",
+      "method": "POST",
+      "path": "/glyphs/{glyph_id}/process",
+      "line": 75,
+      "calls": [
+        "AnnotationService",
+        "Depends",
+        "File",
+        "Form",
+        "HTTPException",
+        "file.read",
+        "len",
+        "router.post",
+        "run_in_threadpool"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/paleography.py",
+      "function": "validate_glyph",
+      "method": "POST",
+      "path": "/glyphs/{glyph_id}/validate",
+      "line": 92,
+      "calls": [
+        "AnnotationService",
+        "AnnotationService().validate",
+        "Depends",
+        "router.post"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/places.py",
+      "function": "create_place",
+      "method": "POST",
+      "path": "",
+      "line": 162,
+      "calls": [
+        "HTTPException",
+        "_client",
+        "_client().table",
+        "_client().table('places').insert",
+        "_client().table('places').insert(_payload(payload)).execute",
+        "_payload",
+        "payload.name.strip",
+        "router.post"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/places.py",
+      "function": "create_name_variant",
+      "method": "POST",
+      "path": "/name-variants",
+      "line": 286,
+      "calls": [
+        "HTTPException",
+        "_client",
+        "_client().table",
+        "_client().table('place_name_variants').insert",
+        "_client().table('place_name_variants').insert(body).execute",
+        "_name_variant_db_error",
+        "_validate_name_variant",
+        "body.get",
+        "body['name'].strip",
+        "body[key].strip",
+        "payload.model_dump",
+        "router.post"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/places.py",
+      "function": "update_name_variant",
+      "method": "PATCH",
+      "path": "/name-variants/{variant_id}",
+      "line": 302,
+      "calls": [
+        "HTTPException",
+        "PlaceNameVariantIn.model_validate",
+        "PlaceNameVariantIn.model_validate(body).model_dump",
+        "_client",
+        "_name_variant_db_error",
+        "_validate_name_variant",
+        "changes['name'].strip",
+        "changes[key].strip",
+        "client.table",
+        "client.table('place_name_variants').select",
+        "client.table('place_name_variants').select('id,place_id,name,name_type,valid_from,valid_to,source_reference,notes').eq",
+        "client.table('place_name_variants').select('id,place_id,name,name_type,valid_from,valid_to,source_reference,notes').eq('id', variant_id).limit",
+        "client.table('place_name_variants').select('id,place_id,name,name_type,valid_from,valid_to,source_reference,notes').eq('id', variant_id).limit(1).execute",
+        "client.table('place_name_variants').update",
+        "client.table('place_name_variants').update(changes).eq",
+        "client.table('place_name_variants').update(changes).eq('id', variant_id).execute",
+        "router.patch",
+        "set",
+        "set(changes).issubset"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/places.py",
+      "function": "delete_name_variant",
+      "method": "DELETE",
+      "path": "/name-variants/{variant_id}",
+      "line": 337,
+      "calls": [
+        "HTTPException",
+        "_client",
+        "_client().table",
+        "_client().table('place_name_variants').delete",
+        "_client().table('place_name_variants').delete().eq",
+        "_client().table('place_name_variants').delete().eq('id', variant_id).execute",
+        "_name_variant_db_error",
+        "router.delete"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/places.py",
+      "function": "create_relationship",
+      "method": "POST",
+      "path": "/relationships",
+      "line": 403,
+      "calls": [
+        "HTTPException",
+        "_client",
+        "_client().table",
+        "_client().table('place_relationships').insert",
+        "_client().table('place_relationships').insert(body).execute",
+        "_relationship_db_error",
+        "_validate_relationship",
+        "payload.model_dump",
+        "router.post"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/places.py",
+      "function": "update_relationship",
+      "method": "PATCH",
+      "path": "/relationships/{relationship_id}",
+      "line": 416,
+      "calls": [
+        "HTTPException",
+        "_client",
+        "_relationship_db_error",
+        "_validate_relationship",
+        "client.table",
+        "client.table('place_relationships').select",
+        "client.table('place_relationships').select('id,subject_place_id,target_place_id,relationship_type,valid_from_year,valid_to_year,source_reference,notes').eq",
+        "client.table('place_relationships').select('id,subject_place_id,target_place_id,relationship_type,valid_from_year,valid_to_year,source_reference,notes').eq('id', relationship_id).limit",
+        "client.table('place_relationships').select('id,subject_place_id,target_place_id,relationship_type,valid_from_year,valid_to_year,source_reference,notes').eq('id', relationship_id).limit(1).execute",
+        "client.table('place_relationships').update",
+        "client.table('place_relationships').update(changes).eq",
+        "client.table('place_relationships').update(changes).eq('id', relationship_id).execute",
+        "router.patch",
+        "set",
+        "set(changes).issubset"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/places.py",
+      "function": "delete_relationship",
+      "method": "DELETE",
+      "path": "/relationships/{relationship_id}",
+      "line": 440,
+      "calls": [
+        "HTTPException",
+        "_client",
+        "_client().table",
+        "_client().table('place_relationships').delete",
+        "_client().table('place_relationships').delete().eq",
+        "_client().table('place_relationships').delete().eq('id', relationship_id).execute",
+        "_relationship_db_error",
+        "router.delete"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/places.py",
+      "function": "update_place",
+      "method": "PATCH",
+      "path": "/{place_id}",
+      "line": 452,
+      "calls": [
+        "HTTPException",
+        "_client",
+        "_client().table",
+        "_client().table('places').update",
+        "_client().table('places').update(data).eq",
+        "_client().table('places').update(data).eq('id', place_id).execute",
+        "_payload",
+        "router.patch"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/records.py",
+      "function": "put_record_content",
+      "method": "PUT",
+      "path": "/{record_id}/content",
+      "line": 378,
+      "calls": [
+        "FIELD_ALIASES.get",
+        "HTTPException",
+        "_record_content_target",
+        "_select_in",
+        "_upsert_content",
+        "composition_issues",
+        "payload.fields.items",
+        "router.put"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/records.py",
+      "function": "put_record_mentions",
+      "method": "PUT",
+      "path": "/{record_id}/mentions",
+      "line": 412,
+      "calls": [
+        "' '.join",
+        "FIELD_ALIASES.get",
+        "HTTPException",
+        "_client",
+        "_record_content_target",
+        "_record_transcription",
+        "_select_in",
+        "_upsert_content",
+        "added.append",
+        "bucket.append",
+        "buckets.values",
+        "buckets[fingerprint(row)].append",
+        "by_field.items",
+        "by_field.setdefault",
+        "client.table",
+        "client.table('record_field_mentions').delete",
+        "client.table('record_field_mentions').delete().eq",
+        "client.table('record_field_mentions').delete().eq('record_id', record_id).in_",
+        "client.table('record_field_mentions').delete().eq('record_id', record_id).in_('id', removed[start:start + 100]).execute",
+        "client.table('record_field_mentions').insert",
+        "client.table('record_field_mentions').insert(added[start:start + 100]).execute",
+        "client.table('record_field_mentions').select",
+        "client.table('record_field_mentions').select('*').eq",
+        "client.table('record_field_mentions').select('*').eq('record_id', record_id).execute",
+        "composition_issues",
+        "defaultdict",
+        "fingerprint",
+        "json.dumps",
+        "keys.add",
+        "len",
+        "matching.pop",
+        "mention.text.split",
+        "range",
+        "router.put",
+        "row.get",
+        "seen.setdefault",
+        "set",
+        "sorted",
+        "unicodedata.normalize",
+        "unicodedata.normalize('NFC', text).casefold"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/records.py",
+      "function": "update_record",
+      "method": "PATCH",
+      "path": "/{record_id}",
+      "line": 492,
+      "calls": [
+        "Body",
+        "HTTPException",
+        "_client",
+        "_client().table",
+        "_client().table('records').update",
+        "_client().table('records').update(data).eq",
+        "_client().table('records').update(data).eq('id', record_id).execute",
+        "router.patch"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/region_reviews.py",
+      "function": "save_review",
+      "method": "PUT",
+      "path": "/areas/{region_id}",
+      "line": 67,
+      "calls": [
+        "Depends",
+        "HTTPException",
+        "getattr",
+        "next",
+        "pages._client",
+        "pages._client().rpc",
+        "pages._client().rpc('save_region_decision', arguments).execute",
+        "pages._client().rpc('save_region_decision', {**arguments, 'p_uncertain': False}).execute",
+        "pages._client().rpc('save_region_review', arguments).execute",
+        "pages._client().table",
+        "pages._client().table('face_captures').select",
+        "pages._client().table('face_captures').select('image_id').eq",
+        "pages._client().table('face_captures').select('image_id').eq('id', region['capture_id']).limit",
+        "pages._client().table('face_captures').select('image_id').eq('id', region['capture_id']).limit(1).execute",
+        "pages._client().table('regions').select",
+        "pages._client().table('regions').select('*').eq",
+        "pages._client().table('regions').select('*').eq('id', str(region_id)).limit",
+        "pages._client().table('regions').select('*').eq('id', str(region_id)).limit(1).execute",
+        "pages._image",
+        "router.put",
+        "snapshot",
+        "state",
+        "str"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/region_types.py",
+      "function": "create_region_type",
+      "method": "POST",
+      "path": "",
+      "line": 39,
+      "calls": [
+        "HTTPException",
+        "_client",
+        "_slug",
+        "client.table",
+        "client.table('region_types').insert",
+        "client.table('region_types').insert(row).execute",
+        "client.table('region_types').select",
+        "client.table('region_types').select(FIELDS).in_",
+        "client.table('region_types').select(FIELDS).in_('code', codes).execute",
+        "existing.get",
+        "existing.get('label_pt', '').lower",
+        "existing_by_code.get",
+        "label.lower",
+        "payload.label.strip",
+        "range",
+        "router.post"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/region_workflow.py",
+      "function": "confirm_checkpoint",
+      "method": "PUT",
+      "path": "/pages/{page_id}",
+      "line": 162,
+      "calls": [
+        "(a.get('region_type') or '').strip",
+        "(metadata.get('parish') or '').strip",
+        "Depends",
+        "HTTPException",
+        "UUID",
+        "_state",
+        "a.get",
+        "all",
+        "annotations.values",
+        "any",
+        "composition_valid",
+        "datetime.now",
+        "datetime.now(timezone.utc).isoformat",
+        "digest",
+        "documents[0].get",
+        "metadata.get",
+        "next",
+        "overview_regions",
+        "pages._client",
+        "pages._client().table",
+        "pages._client().table('documents').select",
+        "pages._client().table('documents').select('id,metadata').eq",
+        "pages._client().table('documents').select('id,metadata').eq('id', page['document_id']).limit",
+        "pages._client().table('documents').select('id,metadata').eq('id', page['document_id']).limit(1).execute",
+        "pages._client().table('page_region_checkpoints').upsert",
+        "pages._client().table('page_region_checkpoints').upsert({'page_id': str(page_id), 'phase': payload.phase, 'annotation_signature': signature(rows, payload.phase), 'event_facts': confirmed_facts, 'confirmed_by': str(user.id), 'confirmed_at': datetime.now(timezone.utc).isoformat()}, on_conflict='page_id,phase').execute",
+        "pages._image",
+        "pages._saving_annotations.add",
+        "pages._saving_annotations.discard",
+        "payload.event_facts.get",
+        "payload.event_facts.items",
+        "payload.event_facts.values",
+        "router.put",
+        "signature",
+        "str",
+        "v.model_dump"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/scribes.py",
+      "function": "create_scribe",
+      "method": "POST",
+      "path": "",
+      "line": 59,
+      "calls": [
+        "HTTPException",
+        "_client",
+        "_client().table",
+        "_client().table('scribes').insert",
+        "_client().table('scribes').insert(_payload(payload.model_dump())).execute",
+        "_payload",
+        "payload.model_dump",
+        "payload.name.strip",
+        "router.post"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/scribes.py",
+      "function": "update_scribe",
+      "method": "PATCH",
+      "path": "/{scribe_id}",
+      "line": 69,
+      "calls": [
+        "HTTPException",
+        "_client",
+        "_client().table",
+        "_client().table('scribes').update",
+        "_client().table('scribes').update(data).eq",
+        "_client().table('scribes').update(data).eq('id', scribe_id).execute",
+        "_payload",
+        "router.patch"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/segmentation.py",
+      "function": "confirm_all",
+      "method": "PUT",
+      "path": "/pages/{page_id}/confirm-all",
+      "line": 179,
+      "calls": [
+        "Depends",
+        "HTTPException",
+        "current.keys",
+        "item.geometry.model_dump",
+        "len",
+        "page_value",
+        "pages._client",
+        "pages._client().table",
+        "pages._client().table('workspace_changes').insert",
+        "pages._client().table('workspace_changes').insert({'page_id': pid, 'user_id': str(user.id), 'changes': changes}).execute",
+        "pages._image",
+        "pages._saving_annotations.add",
+        "pages._saving_annotations.discard",
+        "requested.items",
+        "requested.keys",
+        "router.put",
+        "signature",
+        "str"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/segmentation.py",
+      "function": "decide",
+      "method": "PUT",
+      "path": "/pages/{page_id}/items/{item_id}",
+      "line": 219,
+      "calls": [
+        "Depends",
+        "HTTPException",
+        "append_event",
+        "client.table",
+        "client.table('face_captures').select",
+        "client.table('face_captures').select('image_id').eq",
+        "client.table('face_captures').select('image_id').eq('id', region.get('capture_id')).limit",
+        "client.table('face_captures').select('image_id').eq('id', region.get('capture_id')).limit(1).execute",
+        "client.table('lines').select",
+        "client.table('lines').select('region_id').eq",
+        "client.table('lines').select('region_id').eq('id', current['line_id']).limit",
+        "client.table('lines').select('region_id').eq('id', current['line_id']).limit(1).execute",
+        "client.table('regions').select",
+        "client.table('regions').select('capture_id').eq",
+        "client.table('regions').select('capture_id').eq('id', region.get('region_id')).limit",
+        "client.table('regions').select('capture_id').eq('id', region.get('region_id')).limit(1).execute",
+        "client.table('workspace_changes').select",
+        "client.table('workspace_changes').select('changes').eq",
+        "client.table('workspace_changes').select('changes').eq('page_id', pid).eq",
+        "client.table('workspace_changes').select('changes').eq('page_id', pid).eq('user_id', str(user.id)).contains",
+        "client.table('workspace_changes').select('changes').eq('page_id', pid).eq('user_id', str(user.id)).contains('changes', json.dumps([{'kind': 'segmentation', 'event': 'decision', 'stage': payload.stage, 'id': iid}])).order",
+        "client.table('workspace_changes').select('changes').eq('page_id', pid).eq('user_id', str(user.id)).contains('changes', json.dumps([{'kind': 'segmentation', 'event': 'decision', 'stage': payload.stage, 'id': iid}])).order('id', desc=True).limit",
+        "client.table('workspace_changes').select('changes').eq('page_id', pid).eq('user_id', str(user.id)).contains('changes', json.dumps([{'kind': 'segmentation', 'event': 'decision', 'stage': payload.stage, 'id': iid}])).order('id', desc=True).limit(1).execute",
+        "client.table(TABLES[payload.stage]).select",
+        "client.table(TABLES[payload.stage]).select('*').eq",
+        "client.table(TABLES[payload.stage]).select('*').eq('id', iid).limit",
+        "client.table(TABLES[payload.stage]).select('*').eq('id', iid).limit(1).execute",
+        "current.get",
+        "e.get",
+        "geometry",
+        "item_wire",
+        "json.dumps",
+        "len",
+        "next",
+        "pages._client",
+        "pages._saving_annotations.add",
+        "pages._saving_annotations.discard",
+        "payload.geometry.model_dump",
+        "previous.get",
+        "region.get",
+        "reversed",
+        "router.put",
+        "row.get",
+        "signature",
+        "str"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/segmentation.py",
+      "function": "complete",
+      "method": "POST",
+      "path": "/documents/{document_id}/complete",
+      "line": 271,
+      "calls": [
+        "Depends",
+        "HTTPException",
+        "complete_value",
+        "pages._saving_annotations.add",
+        "pages._saving_annotations.discard",
+        "router.post",
+        "str"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/training.py",
+      "function": "reserve_book",
+      "method": "POST",
+      "path": "/reservation",
+      "line": 53,
+      "calls": [
+        "(now + timedelta(hours=RESERVATION_HOURS)).isoformat",
+        "Depends",
+        "HTTPException",
+        "_active_reservation",
+        "client.table",
+        "client.table('documents').select",
+        "client.table('documents').select('id,title').eq",
+        "client.table('documents').select('id,title').eq('id', payload.document_id).limit",
+        "client.table('documents').select('id,title').eq('id', payload.document_id).limit(1).execute",
+        "client.table('images').select",
+        "client.table('images').select('id').eq",
+        "client.table('images').select('id').eq('document_id', payload.document_id).limit",
+        "client.table('images').select('id').eq('document_id', payload.document_id).limit(1).execute",
+        "client.table('training_book_reservations').insert",
+        "client.table('training_book_reservations').insert({'document_id': payload.document_id, 'reserved_by': str(user.id), 'reserved_at': now.isoformat(), 'expires_at': (now + timedelta(hours=RESERVATION_HOURS)).isoformat(), 'status': 'reserved'}).execute",
+        "current.get",
+        "datetime.now",
+        "get_supabase_client",
+        "now.isoformat",
+        "router.post",
+        "str",
+        "timedelta"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/training.py",
+      "function": "release_reservation",
+      "method": "POST",
+      "path": "/reservation/release",
+      "line": 81,
+      "calls": [
+        "Depends",
+        "HTTPException",
+        "_active_reservation",
+        "client.table",
+        "client.table('training_book_reservations').update",
+        "client.table('training_book_reservations').update({'status': 'released', 'released_at': datetime.now(timezone.utc).isoformat()}).eq",
+        "client.table('training_book_reservations').update({'status': 'released', 'released_at': datetime.now(timezone.utc).isoformat()}).eq('id', current['id']).eq",
+        "client.table('training_book_reservations').update({'status': 'released', 'released_at': datetime.now(timezone.utc).isoformat()}).eq('id', current['id']).eq('status', 'reserved').execute",
+        "current.get",
+        "datetime.now",
+        "datetime.now(timezone.utc).isoformat",
+        "get_supabase_client",
+        "is_workspace_admin",
+        "router.post",
+        "str"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/training_interest.py",
+      "function": "submit_interest",
+      "method": "POST",
+      "path": "/api/training-interest",
+      "line": 45,
+      "calls": [
+        "Response",
+        "closing",
+        "connect",
+        "datetime.now",
+        "datetime.now(timezone.utc).isoformat",
+        "db.execute",
+        "ensure_table",
+        "entry.email.lower",
+        "router.post"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/workspace.py",
+      "function": "create_collection",
+      "method": "POST",
+      "path": "/collections",
+      "line": 104,
+      "calls": [
+        "HTTPException",
+        "_canonical_book_type",
+        "_insert",
+        "payload.get",
+        "router.post"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/workspace.py",
+      "function": "update_collection",
+      "method": "PATCH",
+      "path": "/collections/{collection_id}",
+      "line": 113,
+      "calls": [
+        "Body",
+        "HTTPException",
+        "_canonical_book_type",
+        "get_supabase_client",
+        "get_supabase_client().table",
+        "get_supabase_client().table('collections').update",
+        "get_supabase_client().table('collections').update(data).eq",
+        "get_supabase_client().table('collections').update(data).eq('id', collection_id).execute",
+        "router.patch"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/workspace.py",
+      "function": "create_document",
+      "method": "POST",
+      "path": "/documents",
+      "line": 163,
+      "calls": [
+        "HTTPException",
+        "_canonical_book_type",
+        "_insert",
+        "client.table",
+        "client.table('collections').select",
+        "client.table('collections').select('id,book_type').eq",
+        "client.table('collections').select('id,book_type').eq('id', payload.collection_id).limit",
+        "client.table('collections').select('id,book_type').eq('id', payload.collection_id).limit(1).execute",
+        "collections[0].get",
+        "created.get",
+        "enumerate",
+        "get_supabase_client",
+        "get_supabase_client().table",
+        "get_supabase_client().table('document_scribes').insert",
+        "get_supabase_client().table('document_scribes').insert([{'document_id': created['id'], 'scribe_id': sid, 'is_primary': i == 0} for i, sid in enumerate(ids)]).execute",
+        "get_supabase_client().table('documents').update",
+        "get_supabase_client().table('documents').update({'scribe_id': ids[0]}).eq",
+        "get_supabase_client().table('documents').update({'scribe_id': ids[0]}).eq('id', created['id']).execute",
+        "router.post",
+        "row.items",
+        "{'record_type': collection_type, 'start_year': payload.start_year, 'end_year': payload.end_year, 'book_number': payload.book_number, 'conservation_state': payload.conservation_state, 'notes': payload.notes, 'holder': payload.holder}.items"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/workspace.py",
+      "function": "update_document_metadata",
+      "method": "PUT",
+      "path": "/documents/{document_id}/metadata",
+      "line": 218,
+      "calls": [
+        "', '.join",
+        "HTTPException",
+        "_canonical_book_type",
+        "any",
+        "before.get",
+        "client.table",
+        "client.table('collections').select",
+        "client.table('collections').select('book_type').eq",
+        "client.table('collections').select('book_type').eq('id', before.get('collection_id')).limit",
+        "client.table('collections').select('book_type').eq('id', before.get('collection_id')).limit(1).execute",
+        "client.table('documents').select",
+        "client.table('documents').select('*').eq",
+        "client.table('documents').select('*').eq('id', document_id).limit",
+        "client.table('documents').select('*').eq('id', document_id).limit(1).execute",
+        "client.table('documents').update",
+        "client.table('documents').update({'title': payload.title, 'unit_code': payload.unit_code, 'metadata': meta}).eq",
+        "collection[0].get",
+        "document_missing_metadata",
+        "get_supabase_client",
+        "meta.pop",
+        "original.get",
+        "payload.model_dump",
+        "query.eq",
+        "query.execute",
+        "router.put",
+        "values.items"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/workspace.py",
+      "function": "update_document",
+      "method": "PATCH",
+      "path": "/documents/{document_id}",
+      "line": 252,
+      "calls": [
+        "Body",
+        "HTTPException",
+        "client.table",
+        "client.table('document_scribes').delete",
+        "client.table('document_scribes').delete().eq",
+        "client.table('document_scribes').delete().eq('document_id', document_id).execute",
+        "client.table('document_scribes').insert",
+        "client.table('document_scribes').insert([{'document_id': document_id, 'scribe_id': sid, 'is_primary': i == 0} for i, sid in enumerate(ids)]).execute",
+        "client.table('documents').update",
+        "client.table('documents').update(data).eq",
+        "client.table('documents').update(data).eq('id', document_id).execute",
+        "client.table('documents').update({'scribe_id': ids[0] if ids else None}).eq",
+        "client.table('documents').update({'scribe_id': ids[0] if ids else None}).eq('id', document_id).execute",
+        "enumerate",
+        "get_supabase_client",
+        "payload.get",
+        "router.patch",
+        "str"
+      ]
+    }
+  ],
+  "persistenceFunctions": [
+    {
+      "file": "app/backend/app/api/admin.py",
+      "function": "change_counts",
+      "line": 26,
+      "mutations": [
+        "get_supabase_client().rpc"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/contributions.py",
+      "function": "personal_stats",
+      "line": 49,
+      "mutations": [
+        "client.rpc"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/contributions.py",
+      "function": "record_visit",
+      "line": 119,
+      "mutations": [
+        "client.table('contribution_visits').upsert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/imports.py",
+      "function": "import_quota",
+      "line": 283,
+      "mutations": [
+        "_client().rpc"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/imports.py",
+      "function": "confirm_import",
+      "line": 300,
+      "mutations": [
+        "_client().rpc"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/lexicon.py",
+      "function": "rebuild_lexicon",
+      "line": 23,
+      "mutations": [
+        "client.table('lexicon_terms').delete",
+        "client.table('lexicon_terms').insert",
+        "client.table('lexicon_terms').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "_set_segment_progress",
+      "line": 73,
+      "mutations": [
+        "state.update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "_ensure_capture",
+      "line": 443,
+      "mutations": [
+        "client.table(table).insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "_ensure_fallback_region",
+      "line": 509,
+      "mutations": [
+        "client.table('regions').insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "_chunked_delete",
+      "line": 539,
+      "mutations": [
+        "client.table(table).delete"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "save_physical_metadata",
+      "line": 821,
+      "mutations": [
+        "_client().table('images').update",
+        "_client().table('workspace_changes').insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "import_page",
+      "line": 850,
+      "mutations": [
+        "client.storage.from_(bucket).upload",
+        "client.table('images').upsert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "import_local",
+      "line": 919,
+      "mutations": [
+        "client.table('images').insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "update_page_workflow_status",
+      "line": 1139,
+      "mutations": [
+        "client.table('images').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "_segment",
+      "line": 1297,
+      "mutations": [
+        "client.storage.from_(bucket).upload",
+        "client.table('images').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "_persist_results",
+      "line": 1411,
+      "mutations": [
+        "client.table('line_transcriptions').insert",
+        "client.table('line_transcriptions').update",
+        "client.table('lines').update",
+        "client.table(t).upsert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "_update_face_status",
+      "line": 1637,
+      "mutations": [
+        "client.table('faces').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "_annotations_from_snapshot",
+      "line": 1711,
+      "mutations": [
+        "cap_to_image.update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "_save_annotations",
+      "line": 1920,
+      "mutations": [
+        "_client().table('workspace_changes').insert",
+        "change.update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "replace_annotations",
+      "line": 1965,
+      "mutations": [
+        "client.table('faces').update",
+        "client.table('images').update",
+        "client.table('line_revision_history').insert",
+        "client.table('line_transcriptions').insert",
+        "client.table('line_transcriptions').update",
+        "client.table('line_validation_events').insert",
+        "client.table('lines').insert",
+        "client.table('lines').update",
+        "client.table('records').update",
+        "client.table('records').upsert",
+        "client.table('regions').update",
+        "client.table('regions').upsert",
+        "client.table('words').upsert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "patch_region_fragment",
+      "line": 2646,
+      "mutations": [
+        "client.table('regions').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "rescore_page",
+      "line": 2672,
+      "mutations": [
+        "client.table('line_transcriptions').update",
+        "client.table('transcription_suggestions').delete",
+        "client.table('transcription_suggestions').insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "accept_suggestion",
+      "line": 2756,
+      "mutations": [
+        "client.table('line_transcriptions').insert",
+        "client.table('line_transcriptions').update",
+        "client.table('transcription_suggestions').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "reject_suggestion",
+      "line": 2783,
+      "mutations": [
+        "client.table('transcription_suggestions').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "ensure",
+      "line": 458,
+      "mutations": [
+        "client.table(table).insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "_upsert_record",
+      "line": 2284,
+      "mutations": [
+        "client.table('records').update",
+        "client.table('records').upsert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "_update_line",
+      "line": 2404,
+      "mutations": [
+        "client.table('lines').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/pages.py",
+      "function": "_sync_transcription",
+      "line": 2504,
+      "mutations": [
+        "client.table('line_transcriptions').insert",
+        "client.table('line_transcriptions').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/paleography.py",
+      "function": "update_annotation",
+      "line": 47,
+      "mutations": [
+        "AnnotationService().update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/paleography.py",
+      "function": "delete_annotation",
+      "line": 52,
+      "mutations": [
+        "router.delete"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/places.py",
+      "function": "create_place",
+      "line": 162,
+      "mutations": [
+        "_client().table('places').insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/places.py",
+      "function": "create_name_variant",
+      "line": 286,
+      "mutations": [
+        "_client().table('place_name_variants').insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/places.py",
+      "function": "update_name_variant",
+      "line": 302,
+      "mutations": [
+        "client.table('place_name_variants').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/places.py",
+      "function": "delete_name_variant",
+      "line": 337,
+      "mutations": [
+        "_client().table('place_name_variants').delete",
+        "router.delete"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/places.py",
+      "function": "create_relationship",
+      "line": 403,
+      "mutations": [
+        "_client().table('place_relationships').insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/places.py",
+      "function": "update_relationship",
+      "line": 416,
+      "mutations": [
+        "client.table('place_relationships').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/places.py",
+      "function": "delete_relationship",
+      "line": 440,
+      "mutations": [
+        "_client().table('place_relationships').delete",
+        "router.delete"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/places.py",
+      "function": "update_place",
+      "line": 452,
+      "mutations": [
+        "_client().table('places').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/records.py",
+      "function": "_resolve_person_ids",
+      "line": 287,
+      "mutations": [
+        "client.table('persons').insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/records.py",
+      "function": "_sync_persons",
+      "line": 305,
+      "mutations": [
+        "client.table('record_persons').delete",
+        "client.table('record_persons').upsert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/records.py",
+      "function": "_upsert_content",
+      "line": 332,
+      "mutations": [
+        "client.table(COMMON_CONTENT_TABLE).insert",
+        "client.table(COMMON_CONTENT_TABLE).update",
+        "client.table(table).insert",
+        "client.table(table).update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/records.py",
+      "function": "put_record_mentions",
+      "line": 412,
+      "mutations": [
+        "client.table('record_field_mentions').delete",
+        "client.table('record_field_mentions').insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/records.py",
+      "function": "update_record",
+      "line": 492,
+      "mutations": [
+        "_client().table('records').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/region_reviews.py",
+      "function": "save_review",
+      "line": 67,
+      "mutations": [
+        "pages._client().rpc"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/region_types.py",
+      "function": "create_region_type",
+      "line": 39,
+      "mutations": [
+        "client.table('region_types').insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/region_workflow.py",
+      "function": "confirm_checkpoint",
+      "line": 162,
+      "mutations": [
+        "pages._client().table('page_region_checkpoints').upsert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/scribes.py",
+      "function": "create_scribe",
+      "line": 59,
+      "mutations": [
+        "_client().table('scribes').insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/scribes.py",
+      "function": "update_scribe",
+      "line": 69,
+      "mutations": [
+        "_client().table('scribes').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/segmentation.py",
+      "function": "append_event",
+      "line": 140,
+      "mutations": [
+        "pages._client().table('workspace_changes').insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/segmentation.py",
+      "function": "confirm_all",
+      "line": 179,
+      "mutations": [
+        "pages._client().table('workspace_changes').insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/training.py",
+      "function": "_active_reservation",
+      "line": 26,
+      "mutations": [
+        "client.table('training_book_reservations').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/training.py",
+      "function": "reserve_book",
+      "line": 53,
+      "mutations": [
+        "client.table('training_book_reservations').insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/training.py",
+      "function": "release_reservation",
+      "line": 81,
+      "mutations": [
+        "client.table('training_book_reservations').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/workspace.py",
+      "function": "_insert",
+      "line": 48,
+      "mutations": [
+        "get_supabase_client().table(table).insert"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/workspace.py",
+      "function": "update_collection",
+      "line": 113,
+      "mutations": [
+        "get_supabase_client().table('collections').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/workspace.py",
+      "function": "create_document",
+      "line": 163,
+      "mutations": [
+        "get_supabase_client().table('document_scribes').insert",
+        "get_supabase_client().table('documents').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/workspace.py",
+      "function": "update_document_metadata",
+      "line": 218,
+      "mutations": [
+        "client.table('documents').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/api/workspace.py",
+      "function": "update_document",
+      "line": 252,
+      "mutations": [
+        "client.table('document_scribes').delete",
+        "client.table('document_scribes').insert",
+        "client.table('documents').update"
+      ]
+    },
+    {
+      "file": "app/backend/app/repositories/paleography_repository.py",
+      "function": "save",
+      "line": 63,
+      "mutations": [
+        "self.client.rpc"
+      ]
+    },
+    {
+      "file": "app/backend/app/repositories/paleography_repository.py",
+      "function": "upload",
+      "line": 74,
+      "mutations": [
+        "self.client.storage.from_(BUCKET).upload"
+      ]
+    },
+    {
+      "file": "app/backend/app/repositories/paleography_repository.py",
+      "function": "cleanup",
+      "line": 77,
+      "mutations": [
+        "self.client.storage.from_(BUCKET).remove"
+      ]
+    },
+    {
+      "file": "app/backend/app/services/paleography/annotation_service.py",
+      "function": "process",
+      "line": 66,
+      "mutations": [
+        "self.repo.upload"
+      ]
+    }
+  ],
+  "note": "Heuristic static inventory: mutation names may also match in-memory changes; POST routes include processing/read actions. Not a count of database writes. Review and runtime measurements are documented in segmentacao-desempenho.md."
+}

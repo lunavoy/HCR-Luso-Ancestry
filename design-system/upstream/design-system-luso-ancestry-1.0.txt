@@ -1,0 +1,1252 @@
+﻿DESIGN SYSTEM PARA O APLICATIVO LUSO ANCESTRY
+Versão: 1.0
+Responsável: Luísa Carreiro
+Última atualização: 23/11/2026
+Estado: proposta completa para revisão de Luísa Carreiro; aprovação ainda não registada.
+
+VISÃO GERAL
+========================================================================
+Existe para uma aplicação web de reconhecimento de caracteres manuscritos que ajuda a consultar, estruturar, corrigir e rever registos históricos portugueses de batismos, casamentos e óbitos. A versão inicial também acolhe colaboradores que produzem dados revistos para futura melhoria da IA.
+Público principal: pesquisadores e colaboradores; genealogistas, historiadores, advogados e pessoas interessadas em documentos e história familiar. A interface oferece orientação inicial sem bloquear o acesso a informação técnica.
+Personalidade: histórica, elegante, séria, convidativa e respeitosa. A curiosidade é incentivada sem prometer parentescos ou leituras que o documento não confirma.
+Princípios: informação essencial primeiro; uma tarefa atual; ações com nomes claros; detalhes sob demanda; origem rastreável; incerteza preservada; contribuição humana reconhecida.
+Plataforma: web para computadores. Larguras de referência 1280, 1440 e 1920 px; painéis recolhíveis em espaço reduzido. Não se define uma navegação móvel para a versão 1.0.
+Temas: claro e escuro. Primeiro acesso segue prefers-color-scheme. Uma escolha manual (claro, escuro ou sistema) fica no armazenamento local do dispositivo.
+Idiomas: pt-PT contemporâneo e en-GB. Interface: guardar, registo, ficheiro, rato. Transcrição: conservar a escrita do documento, incluindo formas históricas; expansão ou normalização deve ser identificada e separada.
+Tom: direto e respeitoso nas tarefas; técnico apenas onde necessário. Contexto de descoberta em acolhimento e conclusão. Exemplo: “Que história poderá este registo revelar?”; tarefa: “Selecione um livro para rever as páginas.”; falha: “Não foi possível guardar. As alterações continuam disponíveis.”
+Tokens: três níveis — luso.primitive (valores base), luso.color/luso.space/luso.typography (funções), luso.component (contratos de componentes). Em CSS: --luso-color-text; alias semântico documentado como luso.color.text.primary. Nunca copiar uma cor literal para um componente quando existe token correspondente.
+Fonte de verdade: tokens.json/tokens.css e data.json. O documento, o guia e as pranchas são gerados a partir desses dados. data.json descreve esta documentação, não uma API de produção.
+Aprovação e publicação: cada alteração recebe identificador LA-xxx, problema, solução, razão prática, tokens/componentes afetados, pranchas claro/escuro e antes/depois quando existe referência. Luísa Carreiro aprova explicitamente cada conjunto. Só então registar data de aprovação e publicar a versão. Neste pacote todas as alterações continuam Propostas.
+Dados das telas propostas: ilustrativos; não constituem um catálogo arquivístico verificado. As referências originais estão incluídas sem alteração. O guia não guarda documentos nem comunica com a IA.
+
+ESTRUTURA GLOBAL E LAYOUT
+========================================================================
+Navegação: Documentos; O meu trabalho; Contexto histórico; Administração. Administração só é visível a funções autorizadas; permissões reais exigem controlo no servidor.
+Barra lateral 240 px; variante recolhida 72 px; barra superior 64 px. Conteúdo geral máximo 1440 px, com padding lateral 32 px. Em 1280 px, padding 24 px. Editor ocupa a largura disponível; painel de páginas 176 px; painel de tarefa 360 px, ambos recolhíveis.
+Escala de espaçamentos: 4, 8, 12, 16, 24, 32, 48 e 64 px. Padding de controlos conforme a sua ficha; grupos relacionados 12/16 px; secções 24/32 px; separação editorial 48/64 px.
+Raios: controlo 6 px; cartão 10 px; diálogo 12 px; badge 999 px. Bordas 1 px; foco 2 px com offset 2 px. Área interativa de ícones pelo menos 32 × 32 px; controlos padrão 40 px de altura.
+Movimento: controlos 150 ms ease-out; painéis 200 ms ease-out; loader 800 ms linear. Não impor espera artificial a operações reais. prefers-reduced-motion elimina deslocamentos e rotação, mantendo mensagens e indicador estático.
+
+PROCESSO, GUARDAR E RESPONSABILIDADES
+========================================================================
+Fluxo: Segmentar → Organizar registos → Corrigir linhas → Rever transcrição → Enviar para revisão. A indicação de etapas é um componente de processo; Stepper é apenas o controlo numérico de mais/menos.
+Colaborador: prepara, corrige, guarda manualmente e envia. Revisor autorizado: aprova ou pede alterações. Validado só aparece após aprovação. Guardado nunca significa validado, incorporado num conjunto de treino ou modelo treinado.
+Estado do trabalho: por iniciar → em edição → em revisão → validado; a revisão também pode devolver alterações pedidas → em edição. Mostrar origem e responsável da revisão na integração real.
+Estado documental: confirmado, leitura incerta, ainda não apurado. Não transformar informação ausente em facto negativo, nem substituir uma leitura incerta por certeza gráfica.
+Sem alterações: botão Guardar alterações desativado e texto Sem alterações. Ao editar: Alterações por guardar e botão ativo. Pedido: A guardar… com loader, largura estável e impedimento de envio duplicado.
+Sucesso: Alterações guardadas; confirmação discreta e estado Guardado. Falha: alerta persistente, dados mantidos e Tentar novamente. Se surgirem novas edições durante um pedido, essas edições continuam por guardar após a resposta do pedido anterior.
+Sair com alterações: diálogo com Guardar e sair, Sair sem guardar e Continuar a editar. Foco inicial em Continuar a editar. Falha ao guardar mantém o diálogo, o conteúdo e a possibilidade de repetir. A atualização/fecho da janela usa o aviso nativo do navegador quando aplicável.
+Concluir etapa exige os critérios da tarefa e alterações guardadas. Enviar para revisão só depois de guardar. Aprovar e Pedir alterações pertencem ao revisor. O guia identifica todas estas ações como demonstrações.
+Critérios de etapa: Segmentar exige limites revistos; Organizar registos exige associações entre registo e trechos; Corrigir linhas exige ordem e limites verificados; Rever transcrição exige leitura revista e incertezas marcadas. A pessoa confirma a conclusão; a interface não a deduz de um clique em Guardar.
+
+FUNDAMENTOS E COMPONENTES
+========================================================================
+
+CONTRATO DAS VARIANTES DE BOTÃO
+------------------------------------------------------------------------
+Principal: fundo primary; texto/ícone onPrimary; hover primaryHover; pressionado primaryPress; sem borda visível. Secundário: transparente; texto text; borda borderControl; hover hover; pressionado press. Discreto: transparente; texto textSecondary; sem borda; hover hover; pressionado press.
+Destrutivo: fundo #A23B35; texto/ícone #FFFFFF; hover #8D302C; pressionado #782824, em ambos os temas. Não usar vermelho numa ação de guardar. Estados de sucesso/erro seguem feedback semântico e mensagem correspondente.
+Todos: foco 2 px com offset 2 px; desativado usa disabled/onDisabled. Principal e destrutivo demonstram pedido, sucesso e falha. Secundário/discreto de navegação ou cancelamento não recebem estes estados artificiais.
+As matrizes visuais de variantes usam o tamanho Medium; os exemplos Small/Medium/Large mostram as três geometrias. A ação Guardar conserva largura mínima de 176 px durante o pedido (160 px Small; 200 px Large).
+Ajuste solicitado por Luísa: o tema escuro aproxima-se do grafite do protótipo original, com subtom marinho e planos diferenciados. O tema claro permanece inalterado.
+
+01. ABOUT FONT & ICONS
+------------------------------------------------------------------------
+Objetivo: Património com presença editorial; ferramentas claras para trabalho rigoroso.
+Anatomia: Família editorial; família de interface; biblioteca de ícones.
+Variantes: Conforme a aplicação descrita.
+Títulos: Source Serif 4 · 600
+Interface e leitura: Source Sans 3 · 400 / 600 / 700
+Fallbacks: Serif: Georgia, serif. Sans: system-ui, sans-serif.
+Ícones: Lucide · SVG · currentColor · 16 / 20 / 24 px
+Licenças: Fontes SIL OFL 1.1; Lucide ISC e atribuições de origem
+Regras de aplicação:
+• Títulos convidam à descoberta. Ferramentas e mensagens dizem claramente o que fazer.
+• Português de Portugal contemporâneo; preservar a escrita original quando se transcreve um documento.
+Acessibilidade: Texto legível, estrutura semântica e contraste verificado.
+Usar: Aplicar os tokens e a hierarquia definidos.
+Evitar: Introduzir valores locais sem justificação.
+Pranchas: images/states/about-light.png; images/states/about-dark.png
+Guia: index.html#about
+
+02. TYPOGRAPHY
+------------------------------------------------------------------------
+Objetivo: Uma hierarquia legível, do título à anotação.
+Anatomia: Títulos; subtítulos; texto; labels; botões.
+Variantes: Conforme a aplicação descrita.
+Texto essencial mínimo: 14 px; leitura/formulários 16 px
+Espaçamento entre letras: 0 px interface; −0,4 / −0,3 / −0,2 px nos H1/H2/H3
+Transcrição no editor: 18/28 px; ajustável entre 16 e 24 px
+
+Estilo | Família | Peso | Tamanho px | Linha px | Letras px | Parágrafo px | Aplicação
+H1. Headline | Source Serif 4 | 600 | 32 | 40 | -0.4 | 16 | Título de página
+H2. Headline | Source Serif 4 | 600 | 28 | 36 | -0.3 | 12 | Título de secção editorial
+H3. Headline | Source Serif 4 | 600 | 24 | 32 | -0.2 | 12 | Título de bloco editorial
+H4. Headline | Source Sans 3 | 600 | 20 | 28 | 0 | 8 | Título de painel
+H5. Headline | Source Sans 3 | 600 | 18 | 26 | 0 | 8 | Título de grupo
+S1. Subtitle | Source Sans 3 | 600 | 18 | 26 | 0 | 8 | Subtítulo principal
+S2. Subtitle | Source Sans 3 | 600 | 16 | 24 | 0 | 8 | Subtítulo compacto
+B1. Body | Source Sans 3 | 400 | 16 | 24 | 0 | 12 | Leitura e formulários
+B2. Body | Source Sans 3 | 600 | 16 | 24 | 0 | 12 | Destaque na leitura
+B3. Body | Source Sans 3 | 400 | 14 | 20 | 0 | 8 | Listas e tabelas
+B4. Body | Source Sans 3 | 600 | 14 | 20 | 0 | 8 | Destaque compacto
+C1. Caption | Source Sans 3 | 400 | 12 | 16 | 0.1 | 4 | Metadados secundários
+C2. Caption | Source Sans 3 | 600 | 12 | 16 | 0.1 | 4 | Legenda em destaque
+C3. Caption | Source Sans 3 | 600 | 12 | 16 | 0.1 | 4 | Alias de C2; não criar variante menor
+Label | Source Sans 3 | 600 | 14 | 20 | 0 | 4 | Rótulo de controlo
+Button Large | Source Sans 3 | 600 | 16 | 24 | 0 | 0 | Botão de 48 px
+Button Medium | Source Sans 3 | 600 | 14 | 20 | 0 | 0 | Botão de 40 px
+Button Small | Source Sans 3 | 600 | 14 | 20 | 0 | 0 | Botão de 32 px
+Button Giant | Source Sans 3 | 600 | 16 | 24 | 0 | 0 | Alias de Large; sem tamanho adicional
+Button Tiny | Source Sans 3 | 600 | 14 | 20 | 0 | 0 | Não utilizado; tamanho mínimo Small
+Display | Source Serif 4 | 600 | 48 | 56 | -0.6 | 16 | Apresentação da marca no guia; não usar em ferramentas
+Não reduzir automaticamente a fonte em ecrãs menores. Ajustar layout e recolher painéis. Transcrição 18/28 px, ajustável entre 16 e 24 px. Quebra natural de texto; referências longas quebram ou ficam nos detalhes copiáveis. Cor de títulos color.text; corpo color.text; secundário color.text.secondary. Sublinhado para links de texto; itálico para uso editorial curto, nunca para instruções extensas.
+Regras de aplicação:
+• Títulos sem caixa alta extensa. Reservar 12 px a metadados secundários.
+• Hierarquia semântica acompanha a estrutura; a aparência não obriga saltos de H1 para H4.
+Acessibilidade: Texto legível, estrutura semântica e contraste verificado.
+Usar: Aplicar os tokens e a hierarquia definidos.
+Evitar: Introduzir valores locais sem justificação.
+Pranchas: images/states/typography-light.png; images/states/typography-dark.png
+Guia: index.html#typography
+
+03. COLORS
+------------------------------------------------------------------------
+Objetivo: Azul-marinho, creme e dourado, com significado e contraste.
+Anatomia: Paletas base; funções; temas; estados.
+Variantes: Conforme a aplicação descrita.
+Marca: #0B2D52 · #F4ECDC · #C9A961
+Tema inicial: Preferência do dispositivo; escolha manual persistente
+Texto normal: Contraste mínimo 4,5:1
+Ícones e pistas funcionais: Contraste mínimo 3:1
+
+Função | Claro | Escuro
+canvas | #F7F5ED | #13191F
+surface | #FFFDFA | #1B232C
+surfaceSubtle | #F4ECDC | #222D38
+surfaceRaised | #FFFFFF | #2A3744
+text | #0B2D52 | #E9E5DA
+textSecondary | #526172 | #B5BFC8
+textMuted | #626F7B | #A5B1BC
+border | #D9D2C4 | #3B4957
+borderControl | #7A858F | #72879A
+primary | #C9A961 | #C9A961
+primaryHover | #BFA05A | #D6B874
+primaryPress | #B5934C | #B5934C
+onPrimary | #0B2D52 | #0B2D52
+accent | #806021 | #C9A961
+hover | #EFE9DD | #273543
+press | #E7DDCC | #304152
+selection | #EAE1CB | #293A4A
+focus | #0B2D52 | #D6B874
+disabled | #E8E5DC | #26313B
+onDisabled | #526172 | #A5B4C2
+overlay | rgba(11,45,82,0.48) | rgba(5,12,20,0.72)
+success | #266A4B | #A3D9B8
+successBg | #E7F2EA | #1D352C
+info | #265F88 | #B9DBF4
+infoBg | #E9F1F7 | #1C3042
+warning | #805B18 | #E8CE86
+warningBg | #FBF2D9 | #382E20
+danger | #A23B35 | #F0B4AD
+dangerBg | #FAEAE7 | #3C2528
+onDanger | #FFFFFF | #FFFFFF
+dangerHover | #8D302C | #8D302C
+dangerPress | #782824 | #782824
+imageCanvas | #E6E0D4 | #111820
+
+Paletas base — valores para exploração e mapeamento; os componentes consomem funções semânticas.
+Nível | Marinho | Dourado | Cinzento | Verde | Vermelho | Azul
+50 | #F3F4F6 | #FCFBF7 | #F6F7F8 | #F4F8F6 | #FAF5F5 | #F4F7F9
+100 | #E2E6EA | #F9F5EC | #EAECEE | #E5EDE9 | #F4E7E7 | #E5ECF1
+200 | #BBC4CF | #F0E7D3 | #CFD3D8 | #C2D5CD | #E5C8C6 | #C2D2DE
+300 | #8092A5 | #E3D2AD | #A5ADB6 | #8EB2A1 | #CF9996 | #8EACC1
+400 | #465F7C | #D6BE87 | #7C8794 | #5A8E76 | #B86A65 | #5A85A5
+500 | #0B2D52 | #C9A961 | #526172 | #266A4B | #A23B35 | #265F88
+600 | #0A2A4B | #A68F58 | #455466 | #205C46 | #863534 | #205378
+700 | #0A2645 | #83764E | #374759 | #1B4D40 | #6A2F32 | #1B4667
+800 | #09233E | #605C45 | #2A3B4D | #153F3B | #4E2931 | #153A57
+900 | #081F37 | #3D423C | #1C2E40 | #103035 | #32232F | #102D46
+Black #000000 e White #FFFFFF: níveis alfa 100%, 90%, 80%, 70%, 60%, 50%, 40%, 30%, 20% e 10%; reservar transparência a sobreposições, sombras e efeitos, não reduzir legibilidade de texto essencial.
+Sucesso, informação, aviso e erro usam pares de texto/fundo homónimos. Ícones funcionais usam o mesmo tom do estado e texto descritivo. Primário dourado usa sempre onPrimary. Foco claro #0B2D52; foco escuro #E0C387.
+Regras de aplicação:
+• Dourado claro com texto azul-marinho. Em fundo claro, ícones funcionais dourados usam #806021.
+• Cores semânticas não substituem texto e símbolos de estado.
+Acessibilidade: Texto legível, estrutura semântica e contraste verificado.
+Usar: Aplicar os tokens e a hierarquia definidos.
+Evitar: Introduzir valores locais sem justificação.
+Pranchas: images/states/colors-light.png; images/states/colors-dark.png
+Guia: index.html#colors
+
+04. SHADOW
+------------------------------------------------------------------------
+Objetivo: Elevação moderada para distinguir planos, sem brilho decorativo.
+Anatomia: Deslocamento X/Y; blur; expansão; cor; alfa.
+Variantes: Conforme a aplicação descrita.
+100 — cartão: 0 1px 2px rgba(11,45,82,.08)
+200 — menu: 0 4px 12px rgba(11,45,82,.12)
+300 — painel flutuante: 0 8px 24px rgba(11,45,82,.16)
+400 — diálogo: 0 16px 48px rgba(11,45,82,.24)
+Tema escuro: Mesmas medidas; rgba(0,0,0,.16 / .24 / .32 / .40)
+500–800: Não utilizados na versão 1.0
+Regras de aplicação:
+• Bordas e diferenças de superfície continuam visíveis sem sombra.
+Acessibilidade: Texto legível, estrutura semântica e contraste verificado.
+Usar: Aplicar os tokens e a hierarquia definidos.
+Evitar: Introduzir valores locais sem justificação.
+Pranchas: images/states/shadow-light.png; images/states/shadow-dark.png
+Guia: index.html#shadow
+
+05. ICONS
+------------------------------------------------------------------------
+Objetivo: Um símbolo consistente para cada ação e conceito.
+Anatomia: Documento; revisão; navegação; contexto; conta.
+Variantes: Conforme a aplicação descrita.
+Grade e traço: 24 × 24 px; 2 px; terminais e junções redondos
+Tamanhos: 16 px metadados; 20 px ferramentas; 24 px navegação principal
+Cor padrão: color.text.secondary; ativo color.accent; destrutivo color.danger
+Intervalo com texto: 8 px; 4 px em badges
+Regras de aplicação:
+• Não misturar famílias ou usar emoji como ferramenta. Ícones desconhecidos acompanham texto.
+• Catálogo reduzido a documentos, revisão, navegação, contexto e administração.
+Acessibilidade: Texto legível, estrutura semântica e contraste verificado.
+Usar: Aplicar os tokens e a hierarquia definidos.
+Evitar: Introduzir valores locais sem justificação.
+Pranchas: images/states/icons-light.png; images/states/icons-dark.png
+Guia: index.html#icons
+
+06. BUTTON
+------------------------------------------------------------------------
+Objetivo: Uma ação clara, com hierarquia constante em toda a aplicação.
+Anatomia: Rótulo; ícone opcional; indicador de pedido em curso.
+Variantes: Principal dourado; secundário de contorno; discreto; destrutivo.
+Tamanhos: Small · 32 px; Medium · 40 px; Large · 48 px
+Padding horizontal: 12 / 16 / 20 px (S / M / L)
+Ícone e intervalo: 16 / 20 / 20 px; gap 8 px
+Largura: Pelo conteúdo; mínimo 80 px
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Uma ação principal por área de decisão. Descrever a ação com um verbo.
+• A guardar: impedir novo envio; manter a largura. Nunca fingir sucesso antes da resposta.
+• Giant é alias de Large; Tiny não é utilizado na versão 1.0.
+Acessibilidade: Enter e Espaço ativam; foco visível. Ícones sem texto têm nome acessível.
+Usar: Guardar alterações
+Evitar: Clique aqui ou vários botões principais lado a lado.
+Estados: Padrão, Ao passar o rato, Foco de teclado, Pressionado, Desativado, A carregar, Sucesso, Erro
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #C9A961 | #0B2D52 | #0B2D52 | transparent | none | none | 1
+Ao passar o rato | #BFA05A | #0B2D52 | #0B2D52 | transparent | none | none | 1
+Foco de teclado | #C9A961 | #0B2D52 | #0B2D52 | transparent | 2px #0B2D52; offset 2px | none | 1
+Pressionado | #B5934C | #0B2D52 | #0B2D52 | transparent | none | none | 1
+Desativado | #E8E5DC | #526172 | #526172 | #D9D2C4 | none | none | 1
+A carregar | #C9A961 | #0B2D52 | #0B2D52 | transparent | none | none | 1
+Sucesso | #E7F2EA | #266A4B | #266A4B | #266A4B | none | none | 1
+Erro | #FAEAE7 | #A23B35 | #A23B35 | #A23B35 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #C9A961 | #0B2D52 | #0B2D52 | transparent | none | none | 1
+Ao passar o rato | #D6B874 | #0B2D52 | #0B2D52 | transparent | none | none | 1
+Foco de teclado | #C9A961 | #0B2D52 | #0B2D52 | transparent | 2px #D6B874; offset 2px | none | 1
+Pressionado | #B5934C | #0B2D52 | #0B2D52 | transparent | none | none | 1
+Desativado | #26313B | #A5B4C2 | #A5B4C2 | #3B4957 | none | none | 1
+A carregar | #C9A961 | #0B2D52 | #0B2D52 | transparent | none | none | 1
+Sucesso | #1D352C | #A3D9B8 | #A3D9B8 | #A3D9B8 | none | none | 1
+Erro | #3C2528 | #F0B4AD | #F0B4AD | #F0B4AD | none | none | 1
+Pranchas: images/states/button-light.png; images/states/button-dark.png
+Guia: index.html#button
+
+07. BUTTON GROUP
+------------------------------------------------------------------------
+Objetivo: Reunir opções relacionadas sem multiplicar controlos dispersos.
+Anatomia: Grupo; segmentos; divisórias; indicação de seleção.
+Variantes: Seleção única; ações de visualização. Seleção múltipla apenas com necessidade explícita.
+Tamanhos: Small · 32 px; Medium · 40 px; Large · 48 px
+Segmentos: 2–5; largura mínima 40 px
+Divisória: 1 px; color.border.control
+Raios: 6 px nas extremidades; 0 px no interior
+Espaço entre segmentos: 0 px
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Não permitir que mais de um segmento apareça ativo num grupo de seleção única.
+• Conservar texto nas opções menos familiares; a seleção não depende só da cor.
+Acessibilidade: Setas mudam a opção; Home/End vão aos extremos; o grupo tem nome.
+Usar: Alternar entre lista e grelha.
+Evitar: Misturar ações destrutivas e navegação no mesmo grupo.
+Estados: Padrão, Ao passar o rato, Foco de teclado, Pressionado, Selecionado, Desativado
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Ao passar o rato | #EFE9DD | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+Pressionado | #E7DDCC | #0B2D52 | #526172 | #7A858F | none | none | 1
+Selecionado | #EAE1CB | #0B2D52 | #806021 | #806021 | none | none | 1
+Desativado | #E8E5DC | #526172 | #526172 | #D9D2C4 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Ao passar o rato | #273543 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Pressionado | #304152 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Selecionado | #293A4A | #E9E5DA | #C9A961 | #C9A961 | none | none | 1
+Desativado | #26313B | #A5B4C2 | #A5B4C2 | #3B4957 | none | none | 1
+Pranchas: images/states/button-group-light.png; images/states/button-group-dark.png
+Guia: index.html#button-group
+
+08. BADGE & CHIP
+------------------------------------------------------------------------
+Objetivo: Distinguir estados e filtros sem competir com a ação principal.
+Anatomia: Texto; ícone semântico opcional; remoção apenas em chips.
+Variantes: Badge informativo; chip de filtro selecionável ou removível.
+Tamanhos: Badge · 24 px; Chip · 32 px
+Alturas: 24 px badge; 32 px chip
+Texto: C2. Caption no badge; Label no chip
+Raio: 999 px
+Ícone e intervalo: 16 px; gap 4 px
+Área de remoção: 32 × 32 px
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Importado só aparece quando relevante para distinguir o estado. Não repetir o mesmo badge em todas as linhas sem utilidade.
+• Ao remover um filtro, devolver o foco ao filtro seguinte ou ao campo de pesquisa.
+Acessibilidade: Estado acompanhado por texto; remover tem nome específico do filtro.
+Usar: Em revisão; Batismos ×
+Evitar: Usar apenas um ponto colorido sem significado legível.
+Estados: Padrão, Selecionado, Sucesso, Informação, Aviso, Erro, Desativado
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Selecionado | #EAE1CB | #0B2D52 | #806021 | #806021 | none | none | 1
+Sucesso | #E7F2EA | #266A4B | #266A4B | #266A4B | none | none | 1
+Informação | #E9F1F7 | #265F88 | #265F88 | #265F88 | none | none | 1
+Aviso | #FBF2D9 | #805B18 | #805B18 | #805B18 | none | none | 1
+Erro | #FAEAE7 | #A23B35 | #A23B35 | #A23B35 | none | none | 1
+Desativado | #E8E5DC | #526172 | #526172 | #D9D2C4 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Selecionado | #293A4A | #E9E5DA | #C9A961 | #C9A961 | none | none | 1
+Sucesso | #1D352C | #A3D9B8 | #A3D9B8 | #A3D9B8 | none | none | 1
+Informação | #1C3042 | #B9DBF4 | #B9DBF4 | #B9DBF4 | none | none | 1
+Aviso | #382E20 | #E8CE86 | #E8CE86 | #E8CE86 | none | none | 1
+Erro | #3C2528 | #F0B4AD | #F0B4AD | #F0B4AD | none | none | 1
+Desativado | #26313B | #A5B4C2 | #A5B4C2 | #3B4957 | none | none | 1
+Pranchas: images/states/badge-chip-light.png; images/states/badge-chip-dark.png
+Guia: index.html#badge-chip
+
+09. INPUT
+------------------------------------------------------------------------
+Objetivo: Recolher dados com rótulos claros e mensagens próximas do problema.
+Anatomia: Rótulo; campo; valor ou exemplo; ajuda; validação; ação opcional.
+Variantes: Texto; pesquisa; palavra-passe; número; área de texto.
+Tamanhos: Medium · 40 px; Large · 48 px
+Alturas: 40 px padrão; 48 px amplo; textarea mínima 96 px
+Padding: 8 px 12 px
+Texto de entrada: B1. Body · 16/24 px
+Label e ajuda: Label 14/20; ajuda 14/20; gap 4 / 8 px
+Largura: 100%; mínimo 160 px; máximo conforme o formulário
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• O placeholder é um exemplo, não substitui o rótulo. Identificar opcional quando aplicável.
+• Validar ao sair do campo ou ao tentar concluir; manter o valor em caso de erro.
+• Só de leitura permite selecionar e copiar; desativado não permite alterar.
+Acessibilidade: Label associado; ajuda e erro ligados por aria-describedby; erro com aria-invalid.
+Usar: Pesquisar por título, local ou referência.
+Evitar: Apagar o texto depois de uma falha ou usar instruções só no placeholder.
+Estados: Padrão, Preenchido, Ao passar o rato, Foco de teclado, Só de leitura, Desativado, Sucesso, Erro
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Preenchido | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Ao passar o rato | #EFE9DD | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+Só de leitura | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Desativado | #E8E5DC | #526172 | #526172 | #D9D2C4 | none | none | 1
+Sucesso | #E7F2EA | #266A4B | #266A4B | #266A4B | none | none | 1
+Erro | #FAEAE7 | #A23B35 | #A23B35 | #A23B35 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Preenchido | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Ao passar o rato | #273543 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Só de leitura | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Desativado | #26313B | #A5B4C2 | #A5B4C2 | #3B4957 | none | none | 1
+Sucesso | #1D352C | #A3D9B8 | #A3D9B8 | #A3D9B8 | none | none | 1
+Erro | #3C2528 | #F0B4AD | #F0B4AD | #F0B4AD | none | none | 1
+Pranchas: images/states/input-light.png; images/states/input-dark.png
+Guia: index.html#input
+
+10. CHECKBOX
+------------------------------------------------------------------------
+Objetivo: Selecionar opções independentes e representar seleção parcial.
+Anatomia: Caixa; marca; rótulo; descrição opcional.
+Variantes: Opção isolada; grupo; selecionar todos.
+Tamanhos: Padrão · 20 px / Standard · 20 px
+Caixa e marca: 20 × 20 px; marca 14 px
+Área interativa: 32 × 32 px; inclui o rótulo
+Raio e borda: 4 px; 1 px
+Texto e intervalo: Label; gap 8 px; descrição B3
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Clicar no rótulo alterna a opção. Selecionar todos reflete a seleção parcial.
+• Usar grupos verticais com 12 px entre opções; alinhar a caixa com a primeira linha.
+Acessibilidade: Espaço alterna; indeterminate é comunicado como mixed.
+Usar: Selecionar páginas para rever.
+Evitar: Usar checkbox quando só uma opção pode ser escolhida.
+Estados: Padrão, Ao passar o rato, Foco de teclado, Marcado, Parcial, Desativado
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Ao passar o rato | #EFE9DD | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+Marcado | #EAE1CB | #0B2D52 | #806021 | #806021 | none | none | 1
+Parcial | #FBF2D9 | #805B18 | #805B18 | #805B18 | none | none | 1
+Desativado | #E8E5DC | #526172 | #526172 | #D9D2C4 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Ao passar o rato | #273543 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Marcado | #293A4A | #E9E5DA | #C9A961 | #C9A961 | none | none | 1
+Parcial | #382E20 | #E8CE86 | #E8CE86 | #E8CE86 | none | none | 1
+Desativado | #26313B | #A5B4C2 | #A5B4C2 | #3B4957 | none | none | 1
+Pranchas: images/states/checkbox-light.png; images/states/checkbox-dark.png
+Guia: index.html#checkbox
+
+11. RADIO
+------------------------------------------------------------------------
+Objetivo: Escolher uma alternativa num conjunto claramente identificado.
+Anatomia: Círculo; indicador; rótulo; descrição opcional.
+Variantes: Grupo vertical; grupo horizontal curto.
+Tamanhos: Padrão · 20 px / Standard · 20 px
+Diâmetros: 20 px externo; 10 px interno
+Área interativa: 32 × 32 px
+Intervalos: 8 px indicador/texto; 12 px entre opções
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• O grupo tem título. Não pré-selecionar uma decisão sensível sem contexto.
+• Mudar a seleção não envia o formulário automaticamente.
+Acessibilidade: Usar fieldset e legend; setas percorrem o grupo; Espaço seleciona.
+Usar: Escolher o tipo de registo.
+Evitar: Opções sem rótulo ou grupos sem título.
+Estados: Padrão, Ao passar o rato, Foco de teclado, Selecionado, Desativado
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Ao passar o rato | #EFE9DD | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+Selecionado | #EAE1CB | #0B2D52 | #806021 | #806021 | none | none | 1
+Desativado | #E8E5DC | #526172 | #526172 | #D9D2C4 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Ao passar o rato | #273543 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Selecionado | #293A4A | #E9E5DA | #C9A961 | #C9A961 | none | none | 1
+Desativado | #26313B | #A5B4C2 | #A5B4C2 | #3B4957 | none | none | 1
+Pranchas: images/states/radio-light.png; images/states/radio-dark.png
+Guia: index.html#radio
+
+12. TOGGLE
+------------------------------------------------------------------------
+Objetivo: Ativar uma preferência imediata e reversível.
+Anatomia: Trilho; controlo móvel; rótulo estável.
+Variantes: Ligado; desligado; indisponível.
+Tamanhos: 40 × 24 px
+Trilho: 40 × 24 px
+Controlo móvel: 20 px; margem interna 2 px
+Texto e intervalo: Label; gap 12 px
+Transição: 150 ms ease-out
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Usar para preferências, não para aprovar contribuições. O rótulo não muda de significado.
+• A preferência visual pode ser guardada automaticamente; as correções documentais continuam manuais.
+Acessibilidade: role=switch; aria-checked; Espaço alterna; estado legível.
+Usar: Mostrar limites dos registos.
+Evitar: Confundir desligado com indisponível.
+Estados: Desligado, Ligado, Ao passar o rato, Foco de teclado, Desativado
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Desligado | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Ligado | #EAE1CB | #0B2D52 | #806021 | #806021 | none | none | 1
+Ao passar o rato | #EFE9DD | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+Desativado | #E8E5DC | #526172 | #526172 | #D9D2C4 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Desligado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Ligado | #293A4A | #E9E5DA | #C9A961 | #C9A961 | none | none | 1
+Ao passar o rato | #273543 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Desativado | #26313B | #A5B4C2 | #A5B4C2 | #3B4957 | none | none | 1
+Pranchas: images/states/toggle-light.png; images/states/toggle-dark.png
+Guia: index.html#toggle
+
+13. ALERT
+------------------------------------------------------------------------
+Objetivo: Comunicar contexto ou uma ação necessária sem esconder a área de trabalho.
+Anatomia: Ícone; título; mensagem; ação ou fecho opcional.
+Variantes: Informação; sucesso; aviso; erro.
+Tamanhos: Largura fluida / Fluid width
+Padding e intervalo: 16 px; gap 12 px
+Texto: B4 título; B3 mensagem; gap 4 px
+Ícone: 20 px
+Persistência: Erros persistem até resolução ou fecho explícito
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Mensagens de erro explicam o que aconteceu e como recuperar. Não depender de toast temporário.
+• Sucesso de guardar não significa validação ou utilização no treino.
+Acessibilidade: Informação em role=status; erros de ação em role=alert, sem roubar foco.
+Usar: Não foi possível guardar. As alterações continuam disponíveis.
+Evitar: Erro inesperado sem instrução de recuperação.
+Estados: Informação, Sucesso, Aviso, Erro
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Informação | #E9F1F7 | #265F88 | #265F88 | #265F88 | none | none | 1
+Sucesso | #E7F2EA | #266A4B | #266A4B | #266A4B | none | none | 1
+Aviso | #FBF2D9 | #805B18 | #805B18 | #805B18 | none | none | 1
+Erro | #FAEAE7 | #A23B35 | #A23B35 | #A23B35 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Informação | #1C3042 | #B9DBF4 | #B9DBF4 | #B9DBF4 | none | none | 1
+Sucesso | #1D352C | #A3D9B8 | #A3D9B8 | #A3D9B8 | none | none | 1
+Aviso | #382E20 | #E8CE86 | #E8CE86 | #E8CE86 | none | none | 1
+Erro | #3C2528 | #F0B4AD | #F0B4AD | #F0B4AD | none | none | 1
+Pranchas: images/states/alert-light.png; images/states/alert-dark.png
+Guia: index.html#alert
+
+14. TOOLTIP
+------------------------------------------------------------------------
+Objetivo: Explicar brevemente uma ferramenta sem ocupar espaço permanente.
+Anatomia: Texto curto; origem; seta opcional.
+Variantes: Topo; base; esquerda; direita, com ajuste automático.
+Tamanhos: Máximo 280 px / Maximum 280 px
+Largura máxima: 280 px
+Padding e distância: 8 px 12 px; offset 8 px
+Texto: B3. Body · 14/20 px
+Tempos: Abrir após 400 ms; fechar após 100 ms
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Explicações longas e instruções de processo ficam em ajuda expansível.
+• Não colocar botões ou informação indispensável dentro do tooltip.
+Acessibilidade: Abre no foco e no hover; Escape fecha; aria-describedby liga a origem ao texto.
+Usar: Aproximar: aumentar o documento.
+Evitar: Usar tooltip como único rótulo de um campo.
+Estados: Fechado, Aberto, Foco de teclado
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Fechado | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Aberto | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Fechado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Aberto | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Pranchas: images/states/tooltip-light.png; images/states/tooltip-dark.png
+Guia: index.html#tooltip
+
+15. LOADER
+------------------------------------------------------------------------
+Objetivo: Dar um sinal consistente de que existe uma operação em curso.
+Anatomia: Anel; texto de estado quando o contexto não é óbvio.
+Variantes: Inline; bloco; dentro de botão.
+Tamanhos: 16 px; 20 px; 32 px
+Tamanhos: 16 px inline; 20 px botão; 32 px bloco
+Ciclo e traço: 800 ms linear; 2 px
+Movimento reduzido: Anel estático com texto de estado
+Espera artificial: Nenhuma; acompanhar o pedido real
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Não apresentar percentagens quando o progresso real é desconhecido.
+• O guia simula respostas para demonstrar estados; não comunica com a IA.
+Acessibilidade: Estado anunciado de forma moderada; não anunciar cada rotação.
+Usar: A guardar…
+Evitar: Animação infinita depois de uma falha.
+Estados: A carregar, Sucesso, Erro
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+A carregar | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Sucesso | #E7F2EA | #266A4B | #266A4B | #266A4B | none | none | 1
+Erro | #FAEAE7 | #A23B35 | #A23B35 | #A23B35 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+A carregar | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Sucesso | #1D352C | #A3D9B8 | #A3D9B8 | #A3D9B8 | none | none | 1
+Erro | #3C2528 | #F0B4AD | #F0B4AD | #F0B4AD | none | none | 1
+Pranchas: images/states/loader-light.png; images/states/loader-dark.png
+Guia: index.html#loader
+
+16. BREADCRUMBS
+------------------------------------------------------------------------
+Objetivo: Mostrar o contexto e permitir voltar sem repetir os menus.
+Anatomia: Níveis anteriores; separadores; localização atual.
+Variantes: Texto; raiz com ícone opcional.
+Tamanhos: 14/20 px
+Texto: B3. Body · 14/20 px
+Separador: 16 px; gap 8 px
+Níveis: Até 4 visíveis; intermediários em menu quando necessário
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• A página atual é texto, não outro link para o mesmo local.
+• Referências arquivísticas completas ficam nos detalhes copiáveis.
+Acessibilidade: nav com nome; lista ordenada; aria-current=page no destino atual.
+Usar: Documentos / Batismos de Tinhela / Página 3
+Evitar: Duplicar o mesmo caminho em várias barras.
+Estados: Padrão, Ao passar o rato, Foco de teclado, Selecionado, Desativado
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Ao passar o rato | #EFE9DD | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+Selecionado | #EAE1CB | #0B2D52 | #806021 | #806021 | none | none | 1
+Desativado | #E8E5DC | #526172 | #526172 | #D9D2C4 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Ao passar o rato | #273543 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Selecionado | #293A4A | #E9E5DA | #C9A961 | #C9A961 | none | none | 1
+Desativado | #26313B | #A5B4C2 | #A5B4C2 | #3B4957 | none | none | 1
+Pranchas: images/states/breadcrumbs-light.png; images/states/breadcrumbs-dark.png
+Guia: index.html#breadcrumbs
+
+17. AVATAR
+------------------------------------------------------------------------
+Objetivo: Identificar o colaborador ou revisor de forma discreta.
+Anatomia: Imagem ou iniciais; nome acessível; função em texto adjacente.
+Variantes: Imagem; iniciais; símbolo genérico.
+Tamanhos: 32 px; 40 px; 48 px
+Dimensões: 32 / 40 / 48 px
+Formato: Circular; imagem com recorte central
+Iniciais: Até 2 caracteres; B4. Body
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• A função Revisor ou Administrador é texto, não cor secreta do avatar.
+• Sem imagem, mostrar iniciais; nunca uma imagem quebrada.
+Acessibilidade: Imagem decorativa se o nome já estiver ao lado; botão de conta tem nome.
+Usar: LC · Luísa Carreiro
+Evitar: Mostrar apenas uma fotografia sem identificar a pessoa.
+Estados: Com imagem, Com iniciais, Sem imagem, Foco de teclado
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Com imagem | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Com iniciais | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Sem imagem | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Com imagem | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Com iniciais | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Sem imagem | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Pranchas: images/states/avatar-light.png; images/states/avatar-dark.png
+Guia: index.html#avatar
+
+18. NAVBAR: BOTTOM
+------------------------------------------------------------------------
+Objetivo: Categoria preservada para evolução futura; não utilizada na versão web 1.0.
+Anatomia: Sem implementação ativa nesta versão.
+Variantes: Não se aplica. A navegação usa barra lateral e barra superior.
+Tamanhos: Small · 32 px; Medium · 40 px; Large · 48 px
+Estado da categoria: Não utilizada na versão 1.0
+Regras de aplicação:
+• Só especificar uma navegação inferior se existir uma futura experiência móvel com necessidade demonstrada.
+Acessibilidade: Não se aplica nesta versão.
+Usar: Manter a navegação web consistente.
+Evitar: Adicionar uma segunda navegação redundante.
+Estados: Padrão
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Pranchas: images/states/navbar-bottom-light.png; images/states/navbar-bottom-dark.png
+Guia: index.html#navbar-bottom
+
+19. NAVBAR: TOP
+------------------------------------------------------------------------
+Objetivo: Dar contexto, acesso à conta e um lugar estável para ações globais.
+Anatomia: Marca; contexto ou breadcrumbs; preferências; conta. No editor: documento, tarefa e guardar.
+Variantes: Aplicação; editor de documento.
+Tamanhos: 64 px
+Altura: 64 px aplicação; 64 px editor
+Barra lateral: 240 px; recolhível para 72 px
+Padding: 24 px horizontal; gap 16 px
+Navegação principal: Documentos; O meu trabalho; Contexto histórico; Administração
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Administração só é apresentada a funções autorizadas. A ocultação visual não substitui permissões no servidor.
+• No editor, remover barras repetidas; separar guardar, navegação entre páginas e ferramentas de imagem.
+Acessibilidade: Landmarks e nome da navegação; foco visível; ação para saltar para o conteúdo.
+Usar: Uma barra de contexto e uma ação de guardar.
+Evitar: Repetir a ação de guardar em várias barras.
+Estados: Padrão, Ao passar o rato, Foco de teclado, Selecionado
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Ao passar o rato | #EFE9DD | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+Selecionado | #EAE1CB | #0B2D52 | #806021 | #806021 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Ao passar o rato | #273543 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Selecionado | #293A4A | #E9E5DA | #C9A961 | #C9A961 | none | none | 1
+Pranchas: images/states/navbar-top-light.png; images/states/navbar-top-dark.png
+Guia: index.html#navbar-top
+
+20. PROGRESS BAR
+------------------------------------------------------------------------
+Objetivo: Mostrar uma proporção conhecida sem confundir progresso, gravação e validação.
+Anatomia: Trilho; preenchimento; valor ou descrição textual.
+Variantes: Linear determinado; indeterminado apenas sem percentagem.
+Tamanhos: 8 px
+Altura e raio: 8 px; raio 4 px
+Texto: B3. Body; gap 8 px
+Atualização: 200 ms ease-out; reduzir movimento quando solicitado
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Usar páginas efetivamente concluídas / total conhecido. Guardar uma edição não aumenta a validação.
+• Se o total for desconhecido, mostrar estado textual e loader.
+Acessibilidade: progress ou role=progressbar com min/max/now e nome; estado textual próximo.
+Usar: 28 de 111 páginas revistas.
+Evitar: Avançar a barra só para tranquilizar a pessoa.
+Estados: Padrão, A carregar, Concluído, Erro
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+A carregar | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Concluído | #E7F2EA | #266A4B | #266A4B | #266A4B | none | none | 1
+Erro | #FAEAE7 | #A23B35 | #A23B35 | #A23B35 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+A carregar | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Concluído | #1D352C | #A3D9B8 | #A3D9B8 | #A3D9B8 | none | none | 1
+Erro | #3C2528 | #F0B4AD | #F0B4AD | #F0B4AD | none | none | 1
+Pranchas: images/states/progress-light.png; images/states/progress-dark.png
+Guia: index.html#progress
+
+21. POP-UP
+------------------------------------------------------------------------
+Objetivo: Pedir uma decisão importante ou concluir uma tarefa curta com contexto preservado.
+Anatomia: Fundo sobreposto; título; descrição; conteúdo; ações; fecho.
+Variantes: Confirmação; formulário curto; alterações por guardar.
+Tamanhos: 480 px; 640 px
+Larguras: 480 px confirmação; 640 px formulário
+Padding e raio: 24 px; 12 px
+Altura máxima: calc(100vh - 64px); conteúdo rolável
+Ações: Gap 8 px; separação do conteúdo 24 px
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Alterações por guardar: Guardar e sair; Sair sem guardar; Continuar a editar. Foco inicial na opção de continuar.
+• Se guardar falhar, manter o diálogo e as alterações. Não fechar automaticamente.
+Acessibilidade: dialog modal; nome e descrição; foco contido; Escape cancela; devolver foco à origem.
+Usar: Confirmar saída com alterações pendentes.
+Evitar: Vários diálogos empilhados para tarefas simples.
+Estados: Fechado, Aberto, Foco de teclado, A carregar, Erro
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Fechado | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Aberto | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+A carregar | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Erro | #FAEAE7 | #A23B35 | #A23B35 | #A23B35 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Fechado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Aberto | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+A carregar | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Erro | #3C2528 | #F0B4AD | #F0B4AD | #F0B4AD | none | none | 1
+Pranchas: images/states/popup-light.png; images/states/popup-dark.png
+Guia: index.html#popup
+
+22. ACTION SHEET
+------------------------------------------------------------------------
+Objetivo: Documentar uma alternativa futura para ações compactas; no desktop, preferir menu contextual.
+Anatomia: Título opcional; ações; cancelar; fundo sobreposto.
+Variantes: Prancha de referência, sem uso nas três telas propostas.
+Tamanhos: 400 px
+Largura e altura: 400 px; máximo 70vh
+Item: 44 px; padding 12 px 16 px
+Separação de cancelar: 8 px
+Raios superiores: 12 px
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Não duplicar um menu contextual já suficiente. Uso futuro depende do contexto.
+• Separar ações destrutivas e manter cancelar disponível.
+Acessibilidade: Tratamento modal com foco contido, Escape e retorno do foco.
+Usar: Ações compactas num contexto futuro adequado.
+Evitar: Adicionar uma superfície extra para a mesma ação do menu.
+Estados: Aberto, Ao passar o rato, Foco de teclado, Pressionado, Desativado
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Aberto | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Ao passar o rato | #EFE9DD | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+Pressionado | #E7DDCC | #0B2D52 | #526172 | #7A858F | none | none | 1
+Desativado | #E8E5DC | #526172 | #526172 | #D9D2C4 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Aberto | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Ao passar o rato | #273543 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Pressionado | #304152 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Desativado | #26313B | #A5B4C2 | #A5B4C2 | #3B4957 | none | none | 1
+Pranchas: images/states/action-sheet-light.png; images/states/action-sheet-dark.png
+Guia: index.html#action-sheet
+
+23. CONTEXT MENU
+------------------------------------------------------------------------
+Objetivo: Disponibilizar ações secundárias junto do objeto a que pertencem.
+Anatomia: Gatilho Mais opções; itens; ícones; separadores opcionais.
+Variantes: Menu simples; item destrutivo separado. Sem submenu na versão 1.0.
+Tamanhos: 224 px
+Largura: 224 px; mínimo 200 px; máximo 320 px
+Item: 40 px; padding 8 px 12 px
+Ícones e espaço: 20 px; gap 8 px
+Distância da origem: 8 px
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Ações principais continuam visíveis. Opções secundárias abrem a partir de um botão nomeado.
+• Ajustar o menu aos limites da janela; fechar ao escolher ou clicar fora.
+Acessibilidade: Botão anuncia expanded; setas navegam; Home/End; Escape fecha e devolve foco.
+Usar: Ver referência; copiar ligação; arquivar, se autorizado.
+Evitar: Esconder Guardar no menu de opções.
+Estados: Fechado, Aberto, Ao passar o rato, Foco de teclado, Pressionado, Desativado
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Fechado | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Aberto | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Ao passar o rato | #EFE9DD | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+Pressionado | #E7DDCC | #0B2D52 | #526172 | #7A858F | none | none | 1
+Desativado | #E8E5DC | #526172 | #526172 | #D9D2C4 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Fechado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Aberto | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Ao passar o rato | #273543 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Pressionado | #304152 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Desativado | #26313B | #A5B4C2 | #A5B4C2 | #3B4957 | none | none | 1
+Pranchas: images/states/context-menu-light.png; images/states/context-menu-dark.png
+Guia: index.html#context-menu
+
+24. PAGINATION
+------------------------------------------------------------------------
+Objetivo: Navegar por conjuntos extensos mantendo a posição compreensível.
+Anatomia: Anterior; páginas; página atual; seguinte; resumo de resultados.
+Variantes: Completa; compacta com anterior/seguinte e posição.
+Tamanhos: 40 px
+Itens: 40 × 40 px; gap 4 px
+Páginas numéricas: Até 5; reticências não interativas
+Texto: Label · 14/20 px
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Nos extremos, desativar anterior ou seguinte e manter a posição visível.
+• Preservar pesquisa e filtros ao mudar de página.
+Acessibilidade: nav nomeado; aria-current=page; nomes Anterior/Seguinte.
+Usar: Página 3 de 12; 24 resultados por página.
+Evitar: Voltar ao início da coleção e perder os filtros.
+Estados: Padrão, Ao passar o rato, Foco de teclado, Selecionado, Desativado
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Ao passar o rato | #EFE9DD | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+Selecionado | #EAE1CB | #0B2D52 | #806021 | #806021 | none | none | 1
+Desativado | #E8E5DC | #526172 | #526172 | #D9D2C4 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Ao passar o rato | #273543 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Selecionado | #293A4A | #E9E5DA | #C9A961 | #C9A961 | none | none | 1
+Desativado | #26313B | #A5B4C2 | #A5B4C2 | #3B4957 | none | none | 1
+Pranchas: images/states/pagination-light.png; images/states/pagination-dark.png
+Guia: index.html#pagination
+
+25. PAGE CONTROL
+------------------------------------------------------------------------
+Objetivo: Indicar uma sequência curta, sobretudo na apresentação inicial.
+Anatomia: Indicadores; posição ativa; nomes das páginas.
+Variantes: Horizontal; vertical apenas para necessidade específica.
+Tamanhos: 8 px / 24 px
+Indicador: 8 × 8 px inativo; 24 × 8 px ativo
+Alvo e espaço: 32 × 32 px; gap 4 px
+Quantidade: 3–5; não substituir paginação de documentos
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Um indicador ativo e texto Página X de Y. Não aplicar aos milhares de páginas do acervo.
+Acessibilidade: Botões com nome e posição; aria-current=step no ativo.
+Usar: Três passos de orientação inicial.
+Evitar: Substituir a lista de páginas do editor por pontos sem nome.
+Estados: Inativo, Ativo, Ao passar o rato, Foco de teclado
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Inativo | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Ativo | #EAE1CB | #0B2D52 | #806021 | #806021 | none | none | 1
+Ao passar o rato | #EFE9DD | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Inativo | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Ativo | #293A4A | #E9E5DA | #C9A961 | #C9A961 | none | none | 1
+Ao passar o rato | #273543 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Pranchas: images/states/page-control-light.png; images/states/page-control-dark.png
+Guia: index.html#page-control
+
+26. CARD
+------------------------------------------------------------------------
+Objetivo: Agrupar informação relacionada com uma hierarquia evidente.
+Anatomia: Título; resumo; metadados relevantes; ação opcional; mídia apenas quando útil.
+Variantes: Vertical; horizontal compacto.
+Tamanhos: Vertical / Vertical; Horizontal compacto / Compact horizontal
+Padding e raio: 24 px vertical; 16 px compacto; raio 10 px
+Espaçamentos: 12 px entre grupos; 8 px entre título e resumo
+Texto: H5 título; B3 conteúdo; C1 metadados
+Sombra: 100; 200 apenas se flutuante
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Se o cartão tiver ações internas, não tornar todo o contentor um botão.
+• Informações repetidas passam para o cabeçalho do conjunto ou ficam disponíveis nos detalhes.
+Acessibilidade: Ordem de leitura natural; links nomeados; evitar controlos interativos aninhados.
+Usar: Uma unidade territorial com detalhes sob demanda.
+Evitar: Repetir o título e a referência completa em todos os níveis.
+Estados: Padrão, Ao passar o rato, Foco de teclado, Selecionado, A carregar, Sem conteúdo
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Ao passar o rato | #EFE9DD | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+Selecionado | #EAE1CB | #0B2D52 | #806021 | #806021 | none | none | 1
+A carregar | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Sem conteúdo | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Ao passar o rato | #273543 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Selecionado | #293A4A | #E9E5DA | #C9A961 | #C9A961 | none | none | 1
+A carregar | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Sem conteúdo | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Pranchas: images/states/card-light.png; images/states/card-dark.png
+Guia: index.html#card
+
+27. TAB
+------------------------------------------------------------------------
+Objetivo: Alternar conteúdo do mesmo contexto sem duplicar etapas do processo.
+Anatomia: Lista de tabs; tab ativa; painéis relacionados.
+Variantes: Texto; texto com ícone quando necessário.
+Tamanhos: 44 px
+Altura: 44 px
+Padding e intervalo: 12 px 16 px; gap 8 px
+Indicador ativo: 2 px; color.accent
+Texto: Label · 14/20 px
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Usar para Dados, Relações e Fontes. As etapas do editor têm um indicador próprio.
+• Não esconder a tarefa principal atrás de cinco tabs com nomes pouco claros.
+Acessibilidade: tablist/tab/tabpanel; setas e Home/End; Enter ativa; apenas tab ativa no percurso Tab.
+Usar: Alternar entre relações históricas e fontes.
+Evitar: Misturar tarefas sequenciais com metadados opcionais na mesma lista.
+Estados: Padrão, Ao passar o rato, Foco de teclado, Selecionado, Desativado
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Ao passar o rato | #EFE9DD | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+Selecionado | #EAE1CB | #0B2D52 | #806021 | #806021 | none | none | 1
+Desativado | #E8E5DC | #526172 | #526172 | #D9D2C4 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Ao passar o rato | #273543 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Selecionado | #293A4A | #E9E5DA | #C9A961 | #C9A961 | none | none | 1
+Desativado | #26313B | #A5B4C2 | #A5B4C2 | #3B4957 | none | none | 1
+Pranchas: images/states/tab-light.png; images/states/tab-dark.png
+Guia: index.html#tab
+
+28. DROPDOWN
+------------------------------------------------------------------------
+Objetivo: Escolher uma opção conhecida, com procura quando a lista for extensa.
+Anatomia: Rótulo; campo; valor; chevron; opções; feedback.
+Variantes: Seleção única nativa; múltipla com chips quando necessário.
+Tamanhos: 40 px
+Altura e padding: 40 px; 8 px 12 px
+Opções e painel: 40 px por opção; máximo 280 px
+Texto: B1. Body · 16/24 px
+Chevron: 20 px; distância interna 12 px
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• A lista de concelhos depende do distrito; a de freguesias depende do concelho. Explicar a indisponibilidade.
+• Preservar valor ao falhar uma consulta. Para listas extensas, pesquisar por nome.
+Acessibilidade: Preferir select nativo quando suficiente; se customizado, implementar combobox e listbox completos.
+Usar: Distrito → Concelho → Freguesia.
+Evitar: Campos cinzentos sem explicar qual seleção falta.
+Estados: Padrão, Ao passar o rato, Foco de teclado, Expandido, Selecionado, Desativado, Sem conteúdo, Erro
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Ao passar o rato | #EFE9DD | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+Expandido | #EAE1CB | #0B2D52 | #806021 | #806021 | none | none | 1
+Selecionado | #EAE1CB | #0B2D52 | #806021 | #806021 | none | none | 1
+Desativado | #E8E5DC | #526172 | #526172 | #D9D2C4 | none | none | 1
+Sem conteúdo | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Erro | #FAEAE7 | #A23B35 | #A23B35 | #A23B35 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Ao passar o rato | #273543 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Expandido | #293A4A | #E9E5DA | #C9A961 | #C9A961 | none | none | 1
+Selecionado | #293A4A | #E9E5DA | #C9A961 | #C9A961 | none | none | 1
+Desativado | #26313B | #A5B4C2 | #A5B4C2 | #3B4957 | none | none | 1
+Sem conteúdo | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Erro | #3C2528 | #F0B4AD | #F0B4AD | #F0B4AD | none | none | 1
+Pranchas: images/states/dropdown-light.png; images/states/dropdown-dark.png
+Guia: index.html#dropdown
+
+29. STEPPER
+------------------------------------------------------------------------
+Objetivo: Aumentar ou diminuir um número dentro de limites claros.
+Anatomia: Diminuir; valor atual; aumentar.
+Variantes: Valor numérico com unidade. Não representa as etapas do editor.
+Tamanhos: 40 px
+Botões e valor: 40 × 40 px; valor com mínimo 56 px
+Exemplo de zoom: 25–200%; incremento 25%
+Raio: 6 px; bordas partilhadas
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Nos limites, desativar apenas a direção indisponível. Não dar a volta de máximo para mínimo.
+• Sem repetição automática ao manter pressionado na versão 1.0.
+Acessibilidade: Botões nomeados; valor e unidade legíveis; entrada numérica validada se editável.
+Usar: Zoom do documento em 75%.
+Evitar: Permitir ultrapassar os limites definidos.
+Estados: Padrão, Ao passar o rato, Foco de teclado, Pressionado, No mínimo, No máximo, Desativado
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Ao passar o rato | #EFE9DD | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+Pressionado | #E7DDCC | #0B2D52 | #526172 | #7A858F | none | none | 1
+No mínimo | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+No máximo | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Desativado | #E8E5DC | #526172 | #526172 | #D9D2C4 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Ao passar o rato | #273543 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Pressionado | #304152 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+No mínimo | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+No máximo | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Desativado | #26313B | #A5B4C2 | #A5B4C2 | #3B4957 | none | none | 1
+Pranchas: images/states/stepper-light.png; images/states/stepper-dark.png
+Guia: index.html#stepper
+
+30. LIST
+------------------------------------------------------------------------
+Objetivo: Tornar documentos e tarefas fáceis de percorrer e comparar.
+Anatomia: Título; local/período; progresso ou estado relevante; ação Abrir; detalhes adicionais.
+Variantes: Lista documental; lista de tarefas; seleção de páginas.
+Tamanhos: Mínimo 80 px / Minimum 80 px
+Linha documental: Mínimo 80 px; altura cresce com o conteúdo
+Padding e intervalo: 16 px; gap 16 px
+Texto: B2 título; B3 resumo; referência em detalhes
+Ação: Abrir; botão secundário de 40 px
+Base visual: tipografia Source Sans 3; Label 14/20 px nos controlos; B1 16/24 px nas entradas; cores conforme os tokens semânticos do tema.
+Medidas herdadas: raio 6 px salvo valor específico; borda 1 px quando delimitadora; gap interno 8 px salvo valor específico. Foco visível 2 px + offset 2 px. Padding de controlos de 32/40/48 px: 4px 12px / 8px 16px / 12px 20px, salvo ficha específica.
+Ícones: currentColor, 20 px por defeito; nome acessível se não existir texto. Fundo e borda desativados não ocultam o rótulo. Sombra ausente em controlos; 100 em cartões, 200 em menus, 400 em diálogos.
+Regras de aplicação:
+• Uma linha por documento. Não repetir local, coleção e título em três linhas equivalentes.
+• Pesquisa por título, local ou referência; preservar filtros ao voltar.
+• Lista vazia explica a situação e oferece limpar filtros ou importar, conforme o contexto.
+Acessibilidade: Lista semântica; ações nomeadas por documento; resultados anunciados sem mover foco.
+Usar: Batismos de Tinhela · 1900 · 28/111 revistas.
+Evitar: Cartões enormes com a mesma referência e o mesmo badge repetidos.
+Estados: Padrão, Ao passar o rato, Foco de teclado, Selecionado, A carregar, Sem conteúdo, Erro
+Matriz abaixo: valores base da demonstração de estados; variantes destrutivas usam danger/#A23B35 e onDanger/#FFFFFF nos dois temas; hover #8D302C; press #782824. Elementos não interativos não recebem estados de ponteiro artificiais na aplicação.
+
+Tema claro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Ao passar o rato | #EFE9DD | #0B2D52 | #526172 | #7A858F | none | none | 1
+Foco de teclado | #FFFDFA | #0B2D52 | #526172 | #7A858F | 2px #0B2D52; offset 2px | none | 1
+Selecionado | #EAE1CB | #0B2D52 | #806021 | #806021 | none | none | 1
+A carregar | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Sem conteúdo | #FFFDFA | #0B2D52 | #526172 | #7A858F | none | none | 1
+Erro | #FAEAE7 | #A23B35 | #A23B35 | #A23B35 | none | none | 1
+
+Tema escuro — Estado | Fundo | Texto | Ícone | Borda | Foco | Sombra | Opacidade
+Padrão | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Ao passar o rato | #273543 | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Foco de teclado | #1B232C | #E9E5DA | #B5BFC8 | #72879A | 2px #D6B874; offset 2px | none | 1
+Selecionado | #293A4A | #E9E5DA | #C9A961 | #C9A961 | none | none | 1
+A carregar | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Sem conteúdo | #1B232C | #E9E5DA | #B5BFC8 | #72879A | none | none | 1
+Erro | #3C2528 | #F0B4AD | #F0B4AD | #F0B4AD | none | none | 1
+Pranchas: images/states/list-light.png; images/states/list-dark.png
+Guia: index.html#list
+
+PROPOSTAS DAS TELAS
+========================================================================
+Organização territorial: pesquisa por lugar; distrito/concelho/freguesia em coluna; identificação da unidade uma só vez; Dados, Relações e Fontes em tabs. Informação por apurar aparece com esse significado explícito. Referências extensas em detalhes copiáveis.
+Coleções e livros: lista compacta, uma linha por livro, título/local/período, progresso útil e Abrir. Pesquisa, estado e tipo são filtros. Referência completa em detalhes, sem três linhas equivalentes nem badge Importado em toda a lista.
+Editor: documento central; miniaturas e painel da tarefa recolhíveis; ferramentas de seleção, enquadramento e zoom agrupadas; processo por etapas; instruções curtas e ajuda expandível. Guardar num lugar estável; sem barras duplicadas.
+Comparações: images/comparisons/{documents,territory,editor}-{light,dark}.png. As propostas são desenhos funcionais de referência, sem ligação ao código ou aos dados de produção.
+
+REGISTO DE ALTERAÇÕES
+========================================================================
+LA-001 — Identidade partilhada
+Problema: Marca do site pouco reconhecível na aplicação.
+Solução / sentido prático: Marinho, creme e dourado; tipografia editorial e de interface.
+Componentes: colors, typography, about
+Evidência: images/states/colors-{light,dark}.png; images/states/typography-{light,dark}.png; images/states/about-{light,dark}.png
+Aprovação: proposta; aguarda revisão explícita de Luísa Carreiro.
+
+LA-002 — Tema escuro com profundidade
+Problema: Superfícies muito escuras e semelhantes.
+Solução / sentido prático: Três planos azulados, texto claro e bordas funcionais distinguíveis.
+Componentes: colors, shadow, input
+Evidência: images/states/colors-{light,dark}.png; images/states/shadow-{light,dark}.png; images/states/input-{light,dark}.png
+Aprovação: proposta; aguarda revisão explícita de Luísa Carreiro.
+
+LA-003 — Menos repetição, mais informação útil
+Problema: Referências extensas, títulos e estados repetidos.
+Solução / sentido prático: Lista compacta; metadados técnicos nos detalhes; ação Abrir estável.
+Componentes: list, card, context-menu
+Evidência: images/states/list-{light,dark}.png; images/states/card-{light,dark}.png; images/states/context-menu-{light,dark}.png
+Aprovação: proposta; aguarda revisão explícita de Luísa Carreiro.
+
+LA-004 — Contexto territorial legível
+Problema: Nome da unidade repetido e relações densas.
+Solução / sentido prático: Seleção em hierarquia, identificação única e tabs de dados, relações e fontes.
+Componentes: dropdown, tab, card
+Evidência: images/states/dropdown-{light,dark}.png; images/states/tab-{light,dark}.png; images/states/card-{light,dark}.png
+Aprovação: proposta; aguarda revisão explícita de Luísa Carreiro.
+
+LA-005 — Editor por etapas
+Problema: Muitas instruções, tabs e barras de ações em simultâneo.
+Solução / sentido prático: Documento central; uma tarefa atual; ajuda expansível; miniaturas recolhíveis.
+Componentes: navbar-top, button-group, tooltip
+Evidência: images/states/navbar-top-{light,dark}.png; images/states/button-group-{light,dark}.png; images/states/tooltip-{light,dark}.png
+Aprovação: proposta; aguarda revisão explícita de Luísa Carreiro.
+
+LA-006 — Guardar com clareza
+Problema: Guardar, avançar e validar podem parecer equivalentes.
+Solução / sentido prático: Guardar manual com estados claros; envio e revisão separados; proteção ao sair.
+Componentes: button, loader, popup, alert
+Evidência: images/states/button-{light,dark}.png; images/states/loader-{light,dark}.png; images/states/popup-{light,dark}.png; images/states/alert-{light,dark}.png
+Aprovação: proposta; aguarda revisão explícita de Luísa Carreiro.
+
+LA-007 — Confiança e responsabilidade
+Problema: Estado guardado pode ser interpretado como informação validada.
+Solução / sentido prático: Revisor autorizado aprova; incertezas preservadas; treino não é automático.
+Componentes: badge-chip, progress, alert
+Evidência: images/states/badge-chip-{light,dark}.png; images/states/progress-{light,dark}.png; images/states/alert-{light,dark}.png
+Aprovação: proposta; aguarda revisão explícita de Luísa Carreiro.
+
+LA-008 — Vocabulário e acessibilidade consistentes
+Problema: Texto pequeno, controlos pouco distinguíveis e linguagem irregular.
+Solução / sentido prático: pt-PT/en-GB; texto essencial ≥14 px; teclado, foco, contraste e movimento reduzido.
+Componentes: typography, icons, input, tab
+Evidência: images/states/typography-{light,dark}.png; images/states/icons-{light,dark}.png; images/states/input-{light,dark}.png; images/states/tab-{light,dark}.png
+Aprovação: proposta; aguarda revisão explícita de Luísa Carreiro.
+
+LA-009 — Escuro mais próximo do protótipo
+Problema: Luísa considerou as superfícies da primeira proposta demasiado claras.
+Solução / sentido prático: Fundo #13191F, superfície #1B232C e canvas documental #111820. Grafite com subtom marinho; menos azul luminoso; contraste e hierarquia preservados.
+Componentes: colors, shadow, input, button
+Evidência: images/states/colors-{light,dark}.png; images/states/shadow-{light,dark}.png; images/states/input-{light,dark}.png; images/states/button-{light,dark}.png
+Aprovação: proposta; aguarda revisão explícita de Luísa Carreiro.
+
+FONTES E LICENÇAS
+========================================================================
+Referência estrutural: https://www.figma.com/design/CIKlaLzlUo2saP0MLmpf7H/Design-System--Community-?node-id=4-6
+Identidade de marca: captura do site fornecida por Luísa Carreiro; cores amostradas da imagem, não extraídas do código do site.
+Source Serif: https://github.com/adobe-fonts/source-serif
+Source Sans 3: https://github.com/adobe-fonts/source-sans
+Lucide: https://lucide.dev/license
+Contraste de texto: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+Contraste não textual: https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html
+Licenças e inventário de ativos: assets/licenses/ e assets/asset-manifest.json.
+Critérios de aceitação: cobertura das 30 categorias; consistência dos tokens; contraste mínimo 4,5:1 em texto normal e 3:1 em pistas funcionais; teclado e foco; estados de guardar; ambos os temas; pt-PT/en-GB; movimento reduzido; larguras 1280/1440/1920; zoom de texto; nenhuma equivalência indevida entre guardado, validado e treinado.
+A verificação deste pacote é registada em docs/verificacao.json. A acessibilidade integral da aplicação real deve ser verificada durante a integração.

@@ -1,0 +1,55 @@
+/* Luso Ancestry 2.0 · Luísa Carreiro · tokens refeitos: tinta, marfim e ouro velho partilhados pelos dois temas */
+:root{
+  --luso-space-0:0px;--luso-space-4:4px;--luso-space-8:8px;--luso-space-12:12px;--luso-space-16:16px;--luso-space-24:24px;--luso-space-32:32px;--luso-space-48:48px;--luso-space-64:64px;--luso-space-96:96px;
+  --luso-radius-control:10px;--luso-radius-card:18px;--luso-radius-dialog:22px;--luso-radius-badge:999px;
+  --luso-ease:cubic-bezier(.22,1,.36,1);--luso-ease-in-out:cubic-bezier(.65,0,.35,1);
+  --luso-motion-control:220ms;--luso-motion-panel:420ms;--luso-motion-loader:900ms;
+  --luso-font-editorial:"Fraunces","Iowan Old Style",Georgia,serif;
+  --luso-font-interface:"Instrument Sans",ui-sans-serif,system-ui,sans-serif;
+  --luso-font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+:root,[data-theme="light"]{
+  --luso-color-canvas:#F5EFE3;--luso-color-surface:#FFFBF4;--luso-color-surface-subtle:#EDE4D2;--luso-color-surface-raised:#FFFFFF;
+  --luso-color-text:#0D1A30;--luso-color-text-secondary:#46526A;--luso-color-text-muted:#6A7185;
+  --luso-color-border:#E0D5C0;--luso-color-border-control:#B9AE98;
+  --luso-color-primary:#13284D;--luso-color-primary-hover:#1C3766;--luso-color-primary-press:#0B1A35;--luso-color-on-primary:#FBF5E8;
+  --luso-color-gold:#C8922E;--luso-color-gold-soft:#F3DFB2;--luso-color-azulejo:#2547A8;--luso-color-terracotta:#B8532F;
+  --luso-color-accent:#9A6A12;
+  --luso-color-hover:#EFE6D4;--luso-color-press:#E6DAC2;--luso-color-selection:#F3E4C2;--luso-color-focus:#2547A8;
+  --luso-color-disabled:#ECE5D7;--luso-color-on-disabled:#7D8394;--luso-color-overlay:rgba(9,17,32,.55);
+  --luso-color-success:#1E6B47;--luso-color-success-bg:#E2F1E7;--luso-color-info:#2547A8;--luso-color-info-bg:#E6ECFA;
+  --luso-color-warning:#8A5A06;--luso-color-warning-bg:#FBEDCB;--luso-color-danger:#B0302A;--luso-color-danger-bg:#FBE6E2;
+  --luso-color-on-danger:#FFFFFF;--luso-color-danger-hover:#962620;--luso-color-danger-press:#7C1E19;
+  --luso-color-image-canvas:#E9E0CE;
+  --luso-glow:radial-gradient(60% 80% at 85% 0%,rgba(200,146,46,.22),transparent 60%),radial-gradient(50% 60% at 0% 100%,rgba(37,71,168,.12),transparent 60%);
+  --luso-shadow-100:0 1px 0 rgba(255,255,255,.7) inset,0 1px 2px rgba(13,26,48,.06);
+  --luso-shadow-200:0 1px 2px rgba(13,26,48,.05),0 8px 24px -8px rgba(13,26,48,.14);
+  --luso-shadow-300:0 2px 4px rgba(13,26,48,.05),0 20px 40px -16px rgba(13,26,48,.22);
+  --luso-shadow-400:0 4px 8px rgba(13,26,48,.06),0 40px 80px -24px rgba(13,26,48,.34);
+}
+[data-theme="dark"]{
+  --luso-color-canvas:#080F1C;--luso-color-surface:#0F1A2C;--luso-color-surface-subtle:#0C1626;--luso-color-surface-raised:#15223A;
+  --luso-color-text:#F3ECDD;--luso-color-text-secondary:#B4B9C6;--luso-color-text-muted:#8A92A6;
+  --luso-color-border:#1F2D45;--luso-color-border-control:#364766;
+  --luso-color-primary:#E3B65C;--luso-color-primary-hover:#EEC572;--luso-color-primary-press:#CFA049;--luso-color-on-primary:#0B1426;
+  --luso-color-gold:#E3B65C;--luso-color-gold-soft:#3A2E17;--luso-color-azulejo:#7C9BFF;--luso-color-terracotta:#F08A63;
+  --luso-color-accent:#E3B65C;
+  --luso-color-hover:#16243C;--luso-color-press:#1C2C48;--luso-color-selection:#2A2A22;--luso-color-focus:#EEC572;
+  --luso-color-disabled:#141F33;--luso-color-on-disabled:#6E7890;--luso-color-overlay:rgba(3,7,14,.72);
+  --luso-color-success:#7ED6A6;--luso-color-success-bg:#0F2A22;--luso-color-info:#9DB5FF;--luso-color-info-bg:#14204A;
+  --luso-color-warning:#F2C873;--luso-color-warning-bg:#2E2412;--luso-color-danger:#FF9C8F;--luso-color-danger-bg:#36171A;
+  --luso-color-on-danger:#FFFFFF;--luso-color-danger-hover:#C83A30;--luso-color-danger-press:#A62E26;
+  --luso-color-image-canvas:#0A1424;
+  --luso-glow:radial-gradient(60% 80% at 85% 0%,rgba(227,182,92,.16),transparent 60%),radial-gradient(50% 60% at 0% 100%,rgba(124,155,255,.12),transparent 60%);
+  --luso-shadow-100:0 1px 0 rgba(255,255,255,.04) inset,0 1px 2px rgba(0,0,0,.4);
+  --luso-shadow-200:0 1px 0 rgba(255,255,255,.04) inset,0 10px 28px -10px rgba(0,0,0,.6);
+  --luso-shadow-300:0 1px 0 rgba(255,255,255,.05) inset,0 24px 48px -18px rgba(0,0,0,.7);
+  --luso-shadow-400:0 1px 0 rgba(255,255,255,.06) inset,0 48px 96px -28px rgba(0,0,0,.8);
+}
+:root{
+  --luso-component-button-primary-background:var(--luso-color-primary);--luso-component-button-primary-foreground:var(--luso-color-on-primary);
+  --luso-component-button-primary-hover:var(--luso-color-primary-hover);--luso-component-button-primary-press:var(--luso-color-primary-press);
+  --luso-component-focus-color:var(--luso-color-focus);
+  --luso-color-text-primary:var(--luso-color-text);--luso-color-surface-canvas:var(--luso-color-canvas);--luso-color-surface-default:var(--luso-color-surface);
+  --luso-color-action-primary:var(--luso-color-primary);--luso-color-action-on-primary:var(--luso-color-on-primary);--luso-color-border-default:var(--luso-color-border);
+}

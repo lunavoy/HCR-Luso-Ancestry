@@ -1,0 +1,218 @@
+/* Composition only: controls, typography, palette and tokens stay in the DS. */
+.segmentation-panel{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;padding:12px;gap:8px;font-size:13px;line-height:1.45}
+.segmentation-panel h2,.segmentation-panel h3,.segmentation-panel p{margin:0}
+.segmentation-header{flex-shrink:0}
+.segmentation-header nav{display:flex;gap:4px;justify-content:space-between}
+.segmentation-header nav button{font-size:11px;gap:4px;padding:5px 7px;min-width:0}
+.segmentation-header>div{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.segmentation-header h2{font-size:20px}
+.segmentation-header p{font-size:12px;color:var(--text-secondary)}
+.segmentation-progress{display:grid;grid-template-columns:1fr auto;gap:3px 8px;flex-shrink:0;font-size:12px}
+.segmentation-progress progress{width:100%;height:6px;grid-column:1/-1;accent-color:var(--accent)}
+.segmentation-progress small{grid-column:1/-1;color:var(--text-tertiary);font-size:11px}
+.segmentation-pending{display:grid;gap:3px;flex-shrink:0}
+.segmentation-pending>button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:30px;height:auto;padding:5px 8px;font-size:12px;white-space:normal}
+.segmentation-pending small{font-size:11px;color:var(--text-secondary)}
+.segmentation-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex-shrink:0}
+.segmentation-actions>button,.segmentation-footer>button{min-height:32px;height:auto;padding:6px 8px;font-size:12px;white-space:normal}
+.segmentation-actions>button:first-child{display:flex;justify-content:center;gap:6px}
+.segmentation-confirm-all{flex-shrink:0;min-height:30px;height:auto;padding:5px 8px;font-size:12px;white-space:normal}
+.segmentation-bulk-dialog{max-width:480px;padding:24px}
+.segmentation-bulk-dialog>h2,.segmentation-bulk-dialog>p{margin:16px 0}
+.segmentation-panel kbd{font:inherit;font-size:10px;opacity:.7}
+.segmentation-navigation{display:flex;justify-content:space-between;flex-shrink:0}
+.segmentation-navigation button{min-height:26px;padding:3px 8px;font-size:12px}
+.segmentation-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.segmentation-scroll details>summary{cursor:pointer;font-weight:600;padding:5px 0}
+.segmentation-scroll p{padding-block:5px;font-size:12px}
+.segmentation-list,.segmentation-list ul{list-style:none;padding:0;margin:0}
+.segmentation-list button{display:flex;align-items:center;justify-content:space-between;width:100%;padding-block:6px;font-size:12px}
+.segmentation-footer{display:flex;gap:8px;flex-shrink:0;border-top:1px solid var(--border);padding-top:8px}
+.segmentation-footer>button{flex:1}
+.segmentation-intro-footer{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.segmentation-intro-footer .region-introduction-actions{margin-top:0}
+.segmentation-finished{display:grid;place-content:center;text-align:center;gap:12px;flex:1;align-items:center;justify-items:center}
+@media(max-height:760px){.segmentation-panel{gap:5px;padding:8px}.segmentation-header h2{font-size:18px}.segmentation-header>div{margin-top:2px}}
+
+/* Painel da etapa: o que é, o que fazer e ações simples. */
+.panel-title{padding:0 4px;font-size:14px}
+.segmentation-step{display:inline-block;margin-bottom:2px;color:var(--luso-color-text-secondary);font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+.segmentation-header p.segmentation-goal{margin:6px 0 8px;color:var(--luso-color-text);font-size:13px;line-height:1.55}
+.segmentation-howto{display:grid;gap:4px;margin:0 0 8px;padding-left:18px;color:var(--luso-color-text-secondary);font-size:12.5px;line-height:1.45}
+.segmentation-next{display:flex;align-items:center;gap:6px;margin:4px 0 0;padding:6px 8px;color:var(--luso-color-text-secondary);background:var(--luso-color-surface-subtle);border-radius:8px;font-size:12px}
+.segmentation-actions{display:grid;grid-template-columns:1fr;gap:8px}
+.segmentation-actions .segmentation-confirm{display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;font-size:14px}
+.segmentation-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.segmentation-tools button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;font-size:12.5px}
+.segmentation-confirm-all{justify-self:center}
+.segmentation-footer{display:flex;gap:8px}
+.segmentation-footer>button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+
+/* Painel só da segmentação: título do nível, camadas, orientação curta e contadores. */
+.segmentation-panel{padding:14px 16px;gap:10px}
+.segmentation-header>.segmentation-title{display:flex;align-items:center;gap:8px;margin-top:0}
+.segmentation-title h2{flex:1;min-width:0;font-size:19px;line-height:1.25}
+.segmentation-title .workspace-level-icon{width:22px;height:22px;color:var(--luso-color-gold,var(--accent))}
+.segmentation-header nav.segmentation-layers{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px;padding:3px;border-radius:9px;background:var(--luso-color-surface-subtle,var(--bg))}
+.segmentation-layers button{justify-content:center;gap:5px;font-size:12px;padding:6px 8px}
+.segmentation-layers button.is-selected{background:var(--luso-color-surface-raised,var(--surface));box-shadow:0 1px 2px rgb(0 0 0/.12);font-weight:600}
+.segmentation-header p.segmentation-goal{margin:10px 0 0;font-size:13.5px;line-height:1.55}
+.segmentation-view-as{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;color:var(--text-secondary)}
+.segmentation-view-as select{font-size:12px;padding:3px 6px}
+.segmentation-progress>span:first-child{font-weight:600}
+.segmentation-status{font-size:11px;color:var(--text-secondary);align-self:center}
+.segmentation-status.is-confirmed{color:var(--luso-color-success,#2f7d4a)}
+.segmentation-status.is-uncertain{color:var(--luso-color-warning,#9a6700)}
+.segmentation-pending{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.segmentation-pending>button{flex:none}
+.segmentation-hint{display:block;text-align:center;font-size:11px;color:var(--text-tertiary)}
+.segmentation-unsegmented{display:grid;gap:6px;justify-items:start}
+.segmentation-scroll>.classify-panel,.segmentation-pericia{margin:6px 0 10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px}
+.segmentation-pericia{display:grid;gap:6px;justify-items:start}
+.segmentation-pericia h3,.segmentation-scroll>.classify-panel h3{font-size:13px}
+.segmentation-pericia p{color:var(--text-secondary)}
+.segmentation-tools.is-secondary{grid-template-columns:1fr 1fr}
+.segmentation-tools.is-secondary button{min-height:30px;font-size:12px;justify-content:center}
+.segmentation-status.is-not_record{color:var(--text-secondary)}
+
+/* Dois painéis à direita da imagem: o principal confere as áreas; o de detalhes,
+   ao lado dele, diz o que a área selecionada é e a que registro pertence. */
+.detail-panel{border-left:1px solid var(--border)}
+.detail-panel-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-shrink:0;padding:14px 16px 12px;border-bottom:1px solid var(--border)}
+.detail-panel-header h2{margin:0;font-size:17px;line-height:1.3}
+.detail-panel-body{display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;font-size:13px;line-height:1.45}
+.detail-panel-body>*{flex-shrink:0}
+.detail-panel-body>*+*{border-top:1px solid var(--border)}
+.detail-panel-body h3{margin:0;font-size:13px}
+.detail-panel-body p{margin:0}
+.detail-panel-body>.classify-panel{gap:12px;padding:14px 16px;border-top:0}
+.detail-panel-body>.curation-inline,.detail-panel-body>.segmentation-pericia{margin:0;padding:14px 16px;border-width:1px 0 0;border-style:solid;border-color:var(--border);border-radius:0}
+.detail-panel-body>.curation-inline:first-child,.detail-panel-body>.segmentation-pericia:first-child{border-top:0}
+.detail-panel-rail{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;padding:14px 0;color:var(--text-secondary);background:var(--bg);border:0;border-left:1px solid var(--border);cursor:pointer;font:inherit;font-size:12px;font-weight:600}
+.detail-panel-rail span{writing-mode:vertical-rl;letter-spacing:.04em}
+.detail-panel-rail:hover{color:var(--text);background:var(--luso-color-surface-subtle,var(--surface))}
+.detail-panel-body>.segmentation-pericia{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+.detail-panel-body>.segmentation-pericia p{color:var(--text-secondary);font-size:12px}
+/* Itens da página em grade de números (os mesmos da imagem). */
+.segmentation-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px}
+.segmentation-list button{justify-content:center;gap:4px;padding:4px 6px;font-variant-numeric:tabular-nums}
+.segmentation-list button.is-confirmed svg{color:var(--luso-color-success,#2f7d4a)}
+.segmentation-list button.is-uncertain svg{color:var(--luso-color-warning,#9a6700)}
+/* No painel de detalhes, o seletor ocupa a linha e os selos ficam ao lado dele. */
+.detail-panel-body .classify-row{flex-wrap:nowrap}
+.detail-panel-body .classify-row>select{flex:1 1 auto;min-width:0;max-width:100%}
+.detail-panel-body .classify-row>:not(select){flex-shrink:0;white-space:nowrap}
+.segmentation-panel .segmentation-list li>.btn.small{height:28px;min-height:28px;padding:2px 6px}
+
+/* Refazer palavras pelo texto corrigido (etapa Palavras). */
+.word-alignment-action { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 4px 0 8px; }
+.word-alignment-action small { color: var(--text-muted, #5f6b7a); line-height: 1.35; }
+
+.word-alignment-action .letter-checks { margin: .35rem 0 0; padding-left: 1.1rem; font-size: .8rem; max-height: 12rem; overflow: auto; }
+.word-alignment-action .letter-checks li { margin: .15rem 0; }
+
+/* Composição do editor. Os controles usam os componentes do design system. */
+.viewer-workspace .editor-stage {
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
+}
+.editor-document { position:relative; display:grid; min-height:0; min-width:0 }
+.editor-document .page-canvas { grid-area:1/1; min-height:0 }
+.editor-document .page-arrow.prev { left:var(--luso-space-16) }
+.editor-top, .editor-bottom {
+  display:flex; align-items:center; gap:var(--luso-space-8);
+  padding:var(--luso-space-8) var(--luso-space-12);
+  background:var(--luso-color-surface-raised);
+}
+.editor-top { justify-content:space-between; border-bottom:1px solid var(--luso-color-border) }
+.editor-top .editor-rail {
+  position:relative; inset:auto; max-height:none; flex-direction:row; flex-wrap:wrap;
+  align-items:center; gap:var(--luso-space-4);
+}
+.editor-top .rail-group {
+  flex-direction:row; padding:0; border:none; border-radius:0; box-shadow:none; align-items:center;
+}
+.editor-top .rail-group + .rail-group { border-left:1px solid var(--luso-color-border); padding-left:var(--luso-space-4) }
+.editor-top .editor-rail .icon-button { width:36px; height:36px }
+.editor-top .editor-rail .icon-button .tooltip { top:calc(100% + 8px); left:50%; transform:translateX(-50%); pointer-events:none }
+.editor-top .rail-group:first-child .icon-button:first-child .tooltip {left:0;transform:none}
+.editor-top .rail-popover {top:calc(100% + 8px); left:auto; right:0}
+.editor-top .rail-zoom {width:auto; min-width:48px}
+.editor-top > button {flex:none;align-self:flex-start}
+.editor-bottom {display:grid; grid-template-columns:1fr auto 1fr; border-top:1px solid var(--luso-color-border)}
+.editor-bottom>button:first-child {grid-column:2}
+.editor-bottom .stage-save {position:static;justify-self:end;min-height:36px;box-shadow:none;padding-inline:var(--luso-space-12)}
+.editor-stage .thumbnail-list {
+  display:flex;flex-direction:row;align-items:center;overflow:auto;
+  padding:var(--luso-space-8);gap:var(--luso-space-8);background:var(--luso-color-surface);
+}
+.editor-stage .thumbnail-item {display:flex;flex-direction:column;align-items:center;width:auto;flex:none;gap:var(--luso-space-4)}
+.editor-stage .thumbnail-info {display:block;white-space:nowrap}
+#segment-panel[hidden] {display:none}
+.viewer-workspace.is-narrow #segment-panel {width:min(360px,100%);top:var(--editor-tools-height,56px)}
+#segment-panel .segmentation-panel {overflow:auto;overscroll-behavior:contain;gap:var(--luso-space-12);padding:var(--luso-space-16)}
+#segment-panel .segmentation-panel > div:not([hidden]) {flex:none;min-width:0}
+#segment-panel .segmentation-panel > div + div:not([hidden]) {border-top:1px solid var(--luso-color-border);padding-top:var(--luso-space-12)}
+#segment-panel h3 {font-size:inherit;font-weight:600;display:flex;align-items:center;gap:var(--luso-space-8);margin:0 0 var(--luso-space-8)}
+#segment-panel .segmentation-progress {align-items:center}
+#segment-panel .segmentation-progress h3 {margin:0}
+#segment-panel .segmentation-progress strong {font-size:20px}
+#segment-panel .segmentation-layers {margin:0}
+#segment-panel .segmentation-layers button {padding-inline:var(--luso-space-4)}
+#segment-panel .segmentation-layers .is-selected {color:var(--luso-color-on-primary);background:var(--luso-color-primary)}
+#segment-panel .classify-panel {gap:var(--luso-space-8);padding:0;border:0}
+#segment-panel .classify-row {flex-wrap:nowrap}
+#segment-panel .classify-row select {min-width:0;flex:1;max-width:100%}
+#segment-panel .classify-panel > label:first-of-type select {appearance:auto;border-left:var(--luso-space-4) solid var(--item-color,var(--luso-color-border))}
+#segment-panel summary {cursor:pointer}
+#segment-panel .segment-decisions {display:grid;gap:var(--luso-space-8)}
+#segment-panel .segment-decisions h3 {margin:0}
+#segment-panel .segment-decisions .segmentation-tools {grid-template-columns: .8fr 1.1fr 1.2fr;gap:0}
+#segment-panel .segmentation-tools button {min-width:0; padding-inline:var(--luso-space-4); gap:var(--luso-space-4);font-size:12px}
+#segment-panel .segment-decisions .segmentation-tools button:not(:first-child) {border-top-left-radius:0;border-bottom-left-radius:0}
+#segment-panel .segment-decisions .segmentation-tools button:not(:last-child) {border-top-right-radius:0;border-bottom-right-radius:0}
+#segment-panel .segmentation-list {max-height:calc(5 * 32px);overflow:auto;overscroll-behavior:contain}
+#segment-panel .segmentation-list .is-selected {outline:2px solid var(--luso-color-primary);outline-offset:-2px}
+#segment-panel .segment-decisions strong {display:flex;align-items:center;gap:var(--luso-space-4);color:var(--luso-color-success)}
+@container (max-width:640px) {
+  .editor-top .editor-rail .icon-button {width:32px;height:32px}
+  .editor-top .rail-popover {position:absolute;right:auto;left:0}
+  .editor-top .rail-popover-anchor {position:static}
+  .editor-bottom {display:flex;justify-content:space-between;flex-wrap:wrap}
+  .editor-bottom .stage-save {font-size:12px;padding-inline:var(--luso-space-8)}
+}
+
+.viewer-page .editor-top {flex-wrap:wrap}
+.viewer-page .editor-top .editor-rail {flex:1 1 auto;min-width:0}
+.segment-edit,.segment-layer-slot nav {display:flex;align-items:center;gap:var(--luso-space-4)}
+.segment-edit .icon-button {width:34px;height:34px}
+.segment-edit .tooltip {top:100%;bottom:auto}
+.segment-layer-slot nav {padding:3px;border-radius:var(--luso-radius-control);background:var(--luso-color-surface-subtle)}
+.segment-layer-slot button.is-selected {background:var(--luso-color-primary);color:var(--luso-color-on-primary)}
+#segment-panel .segmentation-panel.work-panel {padding:var(--luso-space-12);gap:var(--luso-space-8);background:var(--luso-color-surface)}
+#segment-panel .work-panel > div.work-section {border:1px solid var(--luso-color-border)}
+#segment-panel .work-section h3,.segment-book-progress summary {font:600 .94rem/1.35 var(--luso-font-interface)}
+.segment-book-progress summary {display:grid;align-items:center;grid-template-columns:auto 1fr auto auto;gap:6px;list-style:none}
+.segment-book-progress summary::-webkit-details-marker {display:none}
+.segment-book-progress[open] summary svg:last-of-type {transform:rotate(180deg)}
+.segment-book-progress progress {display:block;grid-column:1/-1;width:100%;height:6px;border:0;border-radius:6px;overflow:hidden;accent-color:var(--luso-color-primary)}
+.segment-book-progress progress::-webkit-progress-bar {background:var(--luso-color-border)}
+.segment-book-progress progress::-webkit-progress-value {background:var(--luso-color-primary);border-radius:6px}
+.segment-book-progress > small {display:block;margin-top:12px}
+.segment-metric {display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:4px 8px;margin-top:9px;font-variant-numeric:tabular-nums}
+.segment-metric small,.segment-book-progress > small {color:var(--luso-color-text-secondary)}
+.segment-current {display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:8px}
+#segment-panel .segmentation-navigation button {min-height:32px;gap:6px}
+#segment-panel .segmentation-list {grid-template-columns:repeat(auto-fill,minmax(50px,1fr));padding:2px}
+#segment-panel .segmentation-list li>.btn.small {min-height:34px}
+#segment-panel .segmentation-list .is-selected {background:var(--luso-color-surface-subtle)}
+#segment-panel .segment-decisions .segmentation-tools {grid-template-columns:1fr .9fr 1.25fr}
+#segment-panel .classify-panel details>summary {padding-block:5px}
+#segment-panel .record-continuations button {white-space:normal;height:auto}
+@media (max-width:660px) {
+  .viewer-page .stage-header-row {gap:4px}
+  .viewer-page .stage-identity-actions,.segment-layer-slot {width:100%}
+  .segment-layer-slot button {flex:1}
+  .viewer-page .editor-top {padding:4px;gap:4px}
+}
